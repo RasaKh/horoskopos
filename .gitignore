@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+/dist/
+
+# Extended ephemeris tiles (keep *.plan.json and src/horoskopos_core/dist/ tracked)
+components/horoskopos-core/dist/*.heph
+
+# C build outputs
+components/horoskopos-core/c/*.o
+*.a
+components/horoskopos-core/c/heph_query
+components/horoskopos-core/c/bench
+components/horoskopos-core/c/san/
+components/horoskopos-core/c/tsan/
+components/horoskopos-core/c/valgrind/
+
+# Release staging
+release-assets/
+
+# OS and editors
+.DS_Store
+*.swp
+.vscode/
+.idea/

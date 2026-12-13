@@ -1,0 +1,421 @@
+# SPDX-License-Identifier: MIT
+# Derived from northtara/jyotishganit (https://github.com/northtara/jyotishganit)
+# Copyright (c) 2024 NorthTara Research
+# Adapted for horoskopos-core (.heph / ERFA backend).
+"""
+Divisional charts calculations for jyotishganit.
+
+Implements all standard Vedic divisional charts (D2 to D60) based on jyotishyamitra logic.
+Each chart calculated from D1 (rasi) positions using sign-based division rules.
+Equal divisions share exact-input, lower-inclusive subdivision arithmetic and
+return remainders in natal degrees. D30 retains its unequal, upper-inclusive rules.
+"""
+
+from .constants import SIGN_LORDS, ZODIAC_SIGNS
+from .models import (
+    DivisionalAscendant,
+    DivisionalChart,
+    DivisionalHouse,
+    DivisionalPlanetPosition,
+)
+from .utils import longitude_to_zodiac
+
+
+def signnum(sign_str: str) -> int:
+    """Convert sign string to 1-based index (Aries=1, etc.)."""
+    return ZODIAC_SIGNS.index(sign_str) + 1
+
+
+def compute_nthsign(fromsign: int, n: int) -> int:
+    """Compute nth sign from given sign (cyclic)."""
+    return ((fromsign - 1 + (n - 1)) % 12) + 1
+
+
+def longitude_to_seconds(sign: str, degrees: float) -> int:
+    """Convert sign + degrees to total seconds from Aries 0°."""
+    sign_num = signnum(sign) - 1  # 0-based for Aries
+    return int((sign_num * 30 * 3600) + (degrees * 3600))
+
+
+def seconds_to_longitude(total_seconds: int) -> tuple[str, float]:
+    """Convert total seconds to sign and degrees."""
+    degrees = (total_seconds % (360 * 3600)) / 3600
+    return longitude_to_zodiac(degrees)
+
+
+def _equal_division(degrees: float, factor: int) -> tuple[int, float]:
+    """Return the zero-based part and remainder in natal degrees.
+
+    Internal callers supply a positive division factor. Treat the supplied value
+    as exact: parts are lower-inclusive, so a float below a rational boundary
+    stays below it, even if it is the nearest float to that boundary. Divide
+    before any floating multiplication or arcsecond conversion can round it.
+    Only the final remainder is rounded to float; it is not scaled to 30 degrees.
+    """
+    numerator, denominator = degrees.as_integer_ratio()
+    part, remainder = divmod(numerator * factor, denominator * 30)
+    return part, remainder / (denominator * factor)
+
+
+def navamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Navamsa (D9) position from D1 longitude using standard movable/fixed/dual start rules.
+    Returns (total_seconds_from_Aries0, navamsa_sign_name, degrees_within_navamsa).
+    """
+    total_seconds = longitude_to_seconds(sign, degrees)
+    part, nav_deg = _equal_division(degrees % 30, 9)
+    compartment = part + 1
+    sign_num = signnum(sign)
+
+    # Classical rule: start base depends on rasi nature (movable/fixed/dual)
+    # Movable signs: start counting from the same sign
+    # Fixed signs: start counting from the 9th sign from it
+    # Dual signs: start counting from the 5th sign from it
+    if sign_num in [1, 4, 7, 10]:  # movable
+        base_start = sign_num
+    elif sign_num in [2, 5, 8, 11]:  # fixed
+        base_start = compute_nthsign(sign_num, 9)
+    else:  # dual: 3,6,9,12
+        base_start = compute_nthsign(sign_num, 5)
+
+    # navamsa sign is the compartment-th sign counted from base_start
+    nav_sign_num = compute_nthsign(base_start, compartment)
+    nav_sign = ZODIAC_SIGNS[nav_sign_num - 1]
+
+    return total_seconds, nav_sign, nav_deg
+
+
+def hora_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Hora (D2) position.
+    Classical D2 maps a planet to Cancer (Moon hour) or Leo (Sun hour).
+    - Odd signs: 0°-15° -> Sun (Leo), 15°-30° -> Moon (Cancer)
+    - Even signs: reversed: 0°-15° -> Moon (Cancer), 15°-30° -> Sun (Leo)
+    Returns (total_seconds_from_Aries0, hora_sign_name, degrees_within_15deg_half).
+    """
+    total_seconds = longitude_to_seconds(sign, degrees)
+    sign_num = signnum(sign)
+    part, deg_in_half = _equal_division(degrees % 30.0, 2)
+
+    # odd signs: Aries(1), Gemini(3), Leo(5), Libra(7), Sag(9), Aquarius(11)
+    odd_signs = {1, 3, 5, 7, 9, 11}
+    is_odd = sign_num in odd_signs
+
+    # decide Sun/Mon hora
+    # Sun hora maps to Leo, Moon hora maps to Cancer
+    hor_sign = "Leo" if is_odd == (part == 0) else "Cancer"
+
+    return total_seconds, hor_sign, deg_in_half
+
+
+def drekkana_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Drekkana (D3) position."""
+    sign_num = signnum(sign)
+    part, drekk_deg = _equal_division(degrees, 3)
+    compartment = part + 1
+    if compartment == 1:
+        drekk_sign_num = compute_nthsign(sign_num, 1)
+    elif compartment == 2:
+        drekk_sign_num = compute_nthsign(sign_num, 5)
+    else:
+        drekk_sign_num = compute_nthsign(sign_num, 9)
+    drekk_sign = ZODIAC_SIGNS[drekk_sign_num - 1]
+    # Get total_seconds for consistency with return format
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, drekk_sign, drekk_deg
+
+
+def chaturtamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Chaturthamsa (D4) position."""
+    part, chat_deg = _equal_division(degrees, 4)
+    compartment = part + 1
+    sign_num = signnum(sign)
+    if compartment == 1:
+        chat_sign_num = compute_nthsign(sign_num, 1)
+    elif compartment == 2:
+        chat_sign_num = compute_nthsign(sign_num, 4)
+    elif compartment == 3:
+        chat_sign_num = compute_nthsign(sign_num, 7)
+    else:
+        chat_sign_num = compute_nthsign(sign_num, 10)
+    chat_sign = ZODIAC_SIGNS[chat_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, chat_sign, chat_deg
+
+
+def saptamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Saptamsa (D7) position."""
+    part, sapt_deg = _equal_division(degrees, 7)
+    compartment = part + 1
+    sign_num = signnum(sign)
+    if sign_num % 2 == 1:  # odd Lagna
+        sapt_sign_num = compute_nthsign(sign_num, compartment)
+    else:  # even Lagna
+        sapt_sign_num = compute_nthsign(sign_num, compartment + 6)
+    sapt_sign = ZODIAC_SIGNS[sapt_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, sapt_sign, sapt_deg
+
+
+def dasamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Dasamsa (D10) position."""
+    part, das_deg = _equal_division(degrees, 10)
+    sign_num = signnum(sign)
+    if sign_num % 2 == 1:  # odd
+        das_sign_num = ((sign_num - 1 + part) % 12) + 1
+    else:  # even
+        das_sign_num = ((sign_num - 1 + 8 + part) % 12) + 1
+    das_sign = ZODIAC_SIGNS[das_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, das_sign, das_deg
+
+
+def dwadasamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Dwadasamsa (D12) position."""
+    part, dwad_deg = _equal_division(degrees, 12)
+    compartment = 1 + part % 12
+    sign_num = signnum(sign)
+    dwad_sign_num = compute_nthsign(sign_num, compartment)
+    dwad_sign = ZODIAC_SIGNS[dwad_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, dwad_sign, dwad_deg
+
+
+def shodasamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Shodasamsa (D16) position."""
+    part, shod_deg = _equal_division(degrees, 16)
+    compartment = part + 1
+    sign_num = signnum(sign)
+    if sign_num in [1, 4, 7, 10]:  # Movable
+        shod_sign_num = compute_nthsign(1, compartment)
+    elif sign_num in [2, 5, 8, 11]:  # Fixed
+        shod_sign_num = compute_nthsign(5, compartment)
+    else:  # Dual
+        shod_sign_num = compute_nthsign(9, compartment)
+    shod_sign = ZODIAC_SIGNS[shod_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, shod_sign, shod_deg
+
+
+def vimsamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Vimsamsa (D20) position."""
+    part, vim_deg = _equal_division(degrees, 20)
+    compartment = part + 1
+    sign_num = signnum(sign)
+    if sign_num in [1, 4, 7, 10]:  # Movable
+        vim_sign_num = compute_nthsign(1, compartment)
+    elif sign_num in [2, 5, 8, 11]:  # Fixed
+        vim_sign_num = compute_nthsign(9, compartment)
+    else:  # Dual
+        vim_sign_num = compute_nthsign(5, compartment)
+    vim_sign = ZODIAC_SIGNS[vim_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, vim_sign, vim_deg
+
+
+def chaturvimsamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Chaturvimsamsa (D24) position."""
+    part, chatur_deg = _equal_division(degrees, 24)
+    compartment = part + 1
+    sign_num = signnum(sign)
+    if sign_num % 2 == 0:  # Even sign
+        chatur_sign_num = compute_nthsign(4, compartment)
+    else:  # Odd sign
+        chatur_sign_num = compute_nthsign(5, compartment)
+    chatur_sign = ZODIAC_SIGNS[chatur_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, chatur_sign, chatur_deg
+
+
+def sapta_vimsamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Sapta-vimsamsa (D27) position."""
+    part, sapt_deg = _equal_division(degrees, 27)
+    compartment = part + 1
+    sign_num = signnum(sign)
+    if sign_num in [1, 5, 9]:  # Fiery
+        sapt_sign_num = compute_nthsign(1, compartment)
+    elif sign_num in [2, 6, 10]:  # Earthy
+        sapt_sign_num = compute_nthsign(4, compartment)
+    elif sign_num in [3, 7, 11]:  # Airy
+        sapt_sign_num = compute_nthsign(7, compartment)
+    else:  # Watery
+        sapt_sign_num = compute_nthsign(10, compartment)
+    sapt_sign = ZODIAC_SIGNS[sapt_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, sapt_sign, sapt_deg
+
+
+def trimsamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute unequal Trimsamsa (D30), with upper-inclusive internal boundaries."""
+    sign_num = signnum(sign)
+    if sign_num % 2 == 0:  # Even sign
+        if degrees <= 5:  # 0-5°
+            trim_sign_num = 2
+        elif degrees <= 12:  # 5-12°
+            trim_sign_num = 6
+        elif degrees <= 20:  # 12-20°
+            trim_sign_num = 12
+        elif degrees <= 25:  # 20-25°
+            trim_sign_num = 10
+        else:  # 25-30°
+            trim_sign_num = 8
+    else:  # Odd sign
+        if degrees <= 5:  # 0-5°
+            trim_sign_num = 1
+        elif degrees <= 10:  # 5-10°
+            trim_sign_num = 11
+        elif degrees <= 18:  # 10-18°
+            trim_sign_num = 9
+        elif degrees <= 25:  # 18-25°
+            trim_sign_num = 3
+        else:  # 25-30°
+            trim_sign_num = 7
+    trim_sign = ZODIAC_SIGNS[trim_sign_num - 1]
+    # Remaining degrees are ignored in jyotishyamitra for Trimsamsa, but set approx
+    trim_deg = 0.0
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, trim_sign, trim_deg
+
+
+def khavedamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Khavedamsa (D40) position."""
+    part, khav_deg = _equal_division(degrees, 40)
+    compartment = part + 1
+    sign_num = signnum(sign)
+    if sign_num % 2 == 0:  # Even sign
+        khav_sign_num = compute_nthsign(7, compartment)
+    else:  # Odd sign
+        khav_sign_num = compute_nthsign(1, compartment)
+    khav_sign = ZODIAC_SIGNS[khav_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, khav_sign, khav_deg
+
+
+def akshavedamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Akshavedamsa (D45) position."""
+    part, aksh_deg = _equal_division(degrees, 45)
+    compartment = part + 1
+    sign_num = signnum(sign)
+    if sign_num in [1, 4, 7, 10]:  # Movable
+        aksh_sign_num = compute_nthsign(1, compartment)
+    elif sign_num in [2, 5, 8, 11]:  # Fixed
+        aksh_sign_num = compute_nthsign(5, compartment)
+    else:  # Dual
+        aksh_sign_num = compute_nthsign(9, compartment)
+    aksh_sign = ZODIAC_SIGNS[aksh_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, aksh_sign, aksh_deg
+
+
+def shashtiamsa_from_long(sign: str, degrees: float) -> tuple[int, str, float]:
+    """Compute Shashtiamsa (D60) position."""
+    part, shas_deg = _equal_division(degrees, 60)
+    compartment = 1 + part % 12
+    sign_num = signnum(sign)
+    shas_sign_num = compute_nthsign(sign_num, compartment)
+    shas_sign = ZODIAC_SIGNS[shas_sign_num - 1]
+    total_seconds = longitude_to_seconds(sign, degrees)
+    return total_seconds, shas_sign, shas_deg
+
+
+def compute_divisional_position_for_type(
+    sign: str, degrees: float, chart_type: str
+) -> str:
+    """Compute divisional position for given type, return divisional sign."""
+    if chart_type == "D9":
+        _, div_sign, _ = navamsa_from_long(sign, degrees)
+    elif chart_type == "D2":
+        _, div_sign, _ = hora_from_long(sign, degrees)
+    elif chart_type == "D3":
+        _, div_sign, _ = drekkana_from_long(sign, degrees)
+    elif chart_type == "D4":
+        _, div_sign, _ = chaturtamsa_from_long(sign, degrees)
+    elif chart_type == "D7":
+        _, div_sign, _ = saptamsa_from_long(sign, degrees)
+    elif chart_type == "D10":
+        _, div_sign, _ = dasamsa_from_long(sign, degrees)
+    elif chart_type == "D12":
+        _, div_sign, _ = dwadasamsa_from_long(sign, degrees)
+    elif chart_type == "D16":
+        _, div_sign, _ = shodasamsa_from_long(sign, degrees)
+    elif chart_type == "D20":
+        _, div_sign, _ = vimsamsa_from_long(sign, degrees)
+    elif chart_type == "D24":
+        _, div_sign, _ = chaturvimsamsa_from_long(sign, degrees)
+    elif chart_type == "D27":
+        _, div_sign, _ = sapta_vimsamsa_from_long(sign, degrees)
+    elif chart_type == "D30":
+        _, div_sign, _ = trimsamsa_from_long(sign, degrees)
+    elif chart_type == "D40":
+        _, div_sign, _ = khavedamsa_from_long(sign, degrees)
+    elif chart_type == "D45":
+        _, div_sign, _ = akshavedamsa_from_long(sign, degrees)
+    elif chart_type == "D60":
+        _, div_sign, _ = shashtiamsa_from_long(sign, degrees)
+    else:
+        div_sign = sign  # Default to D1
+    return div_sign
+
+
+def compute_divisional_chart(d1_chart, chart_type: str) -> DivisionalChart:
+    """Compute twelve houses ordered from the divisional ascendant.
+
+    Sun/Moon Hora (D2) uses the same house structure; only Cancer and Leo
+    can contain planets under its sign mapping.
+    """
+    # Get D1 ascendant sign for house placement calculation
+    asc_sign_d1 = d1_chart.houses[0].sign
+    asc_sign_d1_num = signnum(asc_sign_d1)
+
+    # Ascendant positioning
+    div_asc_sign = compute_divisional_position_for_type(
+        d1_chart.houses[0].sign, d1_chart.houses[0].sign_degrees, chart_type
+    )
+
+    # Calculate which D1 house this divisional ascendant sign falls in
+    div_asc_sign_num = signnum(div_asc_sign)
+    d1_house_for_div_asc = ((div_asc_sign_num - asc_sign_d1_num) % 12) + 1
+
+    div_asc = DivisionalAscendant(
+        sign=div_asc_sign, d1_house_placement=d1_house_for_div_asc
+    )
+
+    # Create houses
+    div_houses = []
+    asc_sign_num = signnum(div_asc.sign)
+
+    for house_num in range(1, 13):
+        house_sign_num = compute_nthsign(asc_sign_num, house_num)
+        house_sign = ZODIAC_SIGNS[house_sign_num - 1]
+        house_lord = SIGN_LORDS[house_sign]
+        d1_house_placement = ((house_sign_num - asc_sign_d1_num) % 12) + 1
+
+        div_house = DivisionalHouse(
+            number=house_num,
+            sign=house_sign,
+            lord=house_lord,
+            d1_house_placement=d1_house_placement,
+        )
+        div_houses.append(div_house)
+
+    # Place planets in their houses
+    for planet in d1_chart.planets:
+        p_sign = compute_divisional_position_for_type(
+            planet.sign, planet.sign_degrees, chart_type
+        )
+
+        div_planet = DivisionalPlanetPosition(
+            celestial_body=planet.celestial_body,
+            sign=p_sign,
+            d1_house_placement=planet.house,
+        )
+
+        # Find the house with matching sign and add the planet
+        for house in div_houses:
+            if house.sign == p_sign:
+                house.occupants.append(div_planet)
+                break
+
+    # Skip aspects calculation for divisional charts
+
+    return DivisionalChart(
+        chart_type=chart_type.lower(), ascendant=div_asc, houses=div_houses
+    )

@@ -1,0 +1,2296 @@
+{
+ "meta": {
+  "name": "Example (1990, Istanbul)",
+  "local_time": "1990-07-15T10:30:00+03:00",
+  "utc": "1990-07-15T07:30:00+00:00",
+  "lat": 41.0082,
+  "lon": 28.9784,
+  "tz": "Europe/Istanbul",
+  "settings": {
+   "house_system_core": "P",
+   "traditional_houses": "whole sign",
+   "zodiac": "tropical",
+   "ayanamsa": null,
+   "node": "true",
+   "lilith": "mean",
+   "position": "apparent"
+  },
+  "schools_included": [
+   "traditional",
+   "modern",
+   "uranian"
+  ]
+ },
+ "sensitivity_minutes": {
+  "ASC": {
+   "earlier": 90,
+   "later": 63
+  },
+  "MC": {
+   "earlier": 67,
+   "later": 63
+  },
+  "Moon": {
+   "earlier": null,
+   "later": null
+  }
+ },
+ "angles": {
+  "ASC": {
+   "lon": 167.6434,
+   "pos": "17°39' Virgo",
+   "whole_sign_house": 1
+  },
+  "MC": {
+   "lon": 75.6087,
+   "pos": "15°37' Gemini",
+   "whole_sign_house": 10
+  },
+  "Vertex": {
+   "lon": 327.6995,
+   "pos": "27°42' Aquarius",
+   "whole_sign_house": 6
+  },
+  "DSC": {
+   "lon": 347.6434,
+   "pos": "17°39' Pisces",
+   "whole_sign_house": 7
+  },
+  "IC": {
+   "lon": 255.6087,
+   "pos": "15°37' Sagittarius",
+   "whole_sign_house": 4
+  }
+ },
+ "placements": {
+  "Sun": {
+   "lon": 112.5673,
+   "sign": "Cancer",
+   "degree": 22.57,
+   "house": 11,
+   "quadrant_house": 11,
+   "angularity": "succedent",
+   "averse_to_asc": false,
+   "in_joy": false,
+   "retrograde": false,
+   "speed": 0.9539,
+   "declination": 21.55,
+   "out_of_bounds": false
+  },
+  "Moon": {
+   "lon": 20.6291,
+   "sign": "Aries",
+   "degree": 20.63,
+   "house": 8,
+   "quadrant_house": 8,
+   "angularity": "succedent",
+   "averse_to_asc": true,
+   "in_joy": false,
+   "retrograde": false,
+   "speed": 13.9914,
+   "declination": 12.73,
+   "out_of_bounds": false
+  },
+  "Mercury": {
+   "lon": 126.4205,
+   "sign": "Leo",
+   "degree": 6.42,
+   "house": 12,
+   "quadrant_house": 11,
+   "angularity": "cadent",
+   "averse_to_asc": true,
+   "in_joy": false,
+   "retrograde": false,
+   "speed": 1.8833,
+   "declination": 20.4,
+   "out_of_bounds": false
+  },
+  "Venus": {
+   "lon": 84.1864,
+   "sign": "Gemini",
+   "degree": 24.19,
+   "house": 10,
+   "quadrant_house": 10,
+   "angularity": "angular",
+   "averse_to_asc": false,
+   "in_joy": false,
+   "retrograde": false,
+   "speed": 1.1991,
+   "declination": 22.35,
+   "out_of_bounds": false
+  },
+  "Mars": {
+   "lon": 31.8165,
+   "sign": "Taurus",
+   "degree": 1.82,
+   "house": 9,
+   "quadrant_house": 8,
+   "angularity": "cadent",
+   "averse_to_asc": false,
+   "in_joy": false,
+   "retrograde": false,
+   "speed": 0.6702,
+   "declination": 10.17,
+   "out_of_bounds": false
+  },
+  "Jupiter": {
+   "lon": 112.5072,
+   "sign": "Cancer",
+   "degree": 22.51,
+   "house": 11,
+   "quadrant_house": 11,
+   "angularity": "succedent",
+   "averse_to_asc": false,
+   "in_joy": true,
+   "retrograde": false,
+   "speed": 0.2232,
+   "declination": 21.79,
+   "out_of_bounds": false
+  },
+  "Saturn": {
+   "lon": 291.9775,
+   "sign": "Capricorn",
+   "degree": 21.98,
+   "house": 5,
+   "quadrant_house": 5,
+   "angularity": "succedent",
+   "averse_to_asc": false,
+   "in_joy": false,
+   "retrograde": true,
+   "speed": -0.0741,
+   "declination": -21.57,
+   "out_of_bounds": false
+  },
+  "Uranus": {
+   "lon": 276.9739,
+   "sign": "Capricorn",
+   "degree": 6.97,
+   "house": 5,
+   "quadrant_house": 4,
+   "angularity": "succedent",
+   "averse_to_asc": false,
+   "in_joy": false,
+   "retrograde": true,
+   "speed": -0.0386,
+   "declination": -23.59,
+   "out_of_bounds": true
+  },
+  "Neptune": {
+   "lon": 282.9262,
+   "sign": "Capricorn",
+   "degree": 12.93,
+   "house": 5,
+   "quadrant_house": 4,
+   "angularity": "succedent",
+   "averse_to_asc": false,
+   "in_joy": false,
+   "retrograde": true,
+   "speed": -0.0266,
+   "declination": -21.95,
+   "out_of_bounds": false
+  },
+  "Pluto": {
+   "lon": 225.0006,
+   "sign": "Scorpio",
+   "degree": 15.0,
+   "house": 3,
+   "quadrant_house": 3,
+   "angularity": "cadent",
+   "averse_to_asc": false,
+   "in_joy": false,
+   "retrograde": true,
+   "speed": -0.006,
+   "declination": -1.37,
+   "out_of_bounds": false
+  },
+  "North Node": {
+   "lon": 307.3591,
+   "sign": "Aquarius",
+   "degree": 7.36,
+   "house": 6,
+   "quadrant_house": 5,
+   "angularity": "cadent",
+   "averse_to_asc": true,
+   "in_joy": false,
+   "retrograde": false,
+   "speed": 0.0017,
+   "declination": -18.43,
+   "out_of_bounds": false
+  },
+  "South Node": {
+   "lon": 127.3591,
+   "sign": "Leo",
+   "degree": 7.36,
+   "house": 12,
+   "quadrant_house": 11,
+   "angularity": "cadent",
+   "averse_to_asc": true,
+   "in_joy": false,
+   "retrograde": false,
+   "speed": 0.0017,
+   "declination": 18.43,
+   "out_of_bounds": false
+  }
+ },
+ "sect": {
+  "chart": "day",
+  "sect_light": "Sun",
+  "benefic_of_sect": "Jupiter",
+  "benefic_contrary": "Venus",
+  "malefic_of_sect": "Saturn",
+  "malefic_contrary": "Mars",
+  "mercury_sect": "nocturnal (occidental)",
+  "planets": {
+   "Sun": {
+    "sect": "diurnal",
+    "of_chart_sect": true,
+    "above_horizon": true,
+    "halb": true,
+    "hayz": false
+   },
+   "Moon": {
+    "sect": "nocturnal",
+    "of_chart_sect": false,
+    "above_horizon": true,
+    "halb": false,
+    "hayz": false
+   },
+   "Mercury": {
+    "sect": "nocturnal",
+    "of_chart_sect": false,
+    "above_horizon": true,
+    "halb": false,
+    "hayz": false
+   },
+   "Venus": {
+    "sect": "nocturnal",
+    "of_chart_sect": false,
+    "above_horizon": true,
+    "halb": false,
+    "hayz": false
+   },
+   "Mars": {
+    "sect": "nocturnal",
+    "of_chart_sect": false,
+    "above_horizon": true,
+    "halb": false,
+    "hayz": false
+   },
+   "Jupiter": {
+    "sect": "diurnal",
+    "of_chart_sect": true,
+    "above_horizon": true,
+    "halb": true,
+    "hayz": false
+   },
+   "Saturn": {
+    "sect": "diurnal",
+    "of_chart_sect": true,
+    "above_horizon": false,
+    "halb": false,
+    "hayz": false
+   }
+  }
+ },
+ "dignities": {
+  "Sun": {
+   "sign": "Cancer",
+   "degree": 22.57,
+   "dignities": [],
+   "debilities": [],
+   "peregrine": true,
+   "lilly_score": -5,
+   "domicile_lord": "Moon",
+   "exaltation_lord": "Jupiter",
+   "triplicity_lords": {
+    "day": "Venus",
+    "night": "Mars",
+    "participating": "Moon"
+   },
+   "bound_lord": "Jupiter",
+   "face_lord": "Moon",
+   "exaltation_degree_distance": null
+  },
+  "Moon": {
+   "sign": "Aries",
+   "degree": 20.63,
+   "dignities": [],
+   "debilities": [],
+   "peregrine": true,
+   "lilly_score": -5,
+   "domicile_lord": "Mars",
+   "exaltation_lord": "Sun",
+   "triplicity_lords": {
+    "day": "Sun",
+    "night": "Jupiter",
+    "participating": "Saturn"
+   },
+   "bound_lord": "Mars",
+   "face_lord": "Venus",
+   "exaltation_degree_distance": null
+  },
+  "Mercury": {
+   "sign": "Leo",
+   "degree": 6.42,
+   "dignities": [],
+   "debilities": [],
+   "peregrine": true,
+   "lilly_score": -5,
+   "domicile_lord": "Sun",
+   "exaltation_lord": null,
+   "triplicity_lords": {
+    "day": "Sun",
+    "night": "Jupiter",
+    "participating": "Saturn"
+   },
+   "bound_lord": "Venus",
+   "face_lord": "Saturn",
+   "exaltation_degree_distance": null
+  },
+  "Venus": {
+   "sign": "Gemini",
+   "degree": 24.19,
+   "dignities": [],
+   "debilities": [],
+   "peregrine": true,
+   "lilly_score": -5,
+   "domicile_lord": "Mercury",
+   "exaltation_lord": null,
+   "triplicity_lords": {
+    "day": "Saturn",
+    "night": "Mercury",
+    "participating": "Jupiter"
+   },
+   "bound_lord": "Saturn",
+   "face_lord": "Sun",
+   "exaltation_degree_distance": null
+  },
+  "Mars": {
+   "sign": "Taurus",
+   "degree": 1.82,
+   "dignities": [
+    "triplicity_secondary"
+   ],
+   "debilities": [
+    "detriment"
+   ],
+   "peregrine": false,
+   "lilly_score": -5,
+   "domicile_lord": "Venus",
+   "exaltation_lord": "Moon",
+   "triplicity_lords": {
+    "day": "Venus",
+    "night": "Moon",
+    "participating": "Mars"
+   },
+   "bound_lord": "Venus",
+   "face_lord": "Mercury",
+   "exaltation_degree_distance": null
+  },
+  "Jupiter": {
+   "sign": "Cancer",
+   "degree": 22.51,
+   "dignities": [
+    "exaltation",
+    "bound"
+   ],
+   "debilities": [],
+   "peregrine": false,
+   "lilly_score": 6,
+   "domicile_lord": "Moon",
+   "exaltation_lord": "Jupiter",
+   "triplicity_lords": {
+    "day": "Venus",
+    "night": "Mars",
+    "participating": "Moon"
+   },
+   "bound_lord": "Jupiter",
+   "face_lord": "Moon",
+   "exaltation_degree_distance": 7.51
+  },
+  "Saturn": {
+   "sign": "Capricorn",
+   "degree": 21.98,
+   "dignities": [
+    "domicile"
+   ],
+   "debilities": [],
+   "peregrine": false,
+   "lilly_score": 5,
+   "domicile_lord": "Saturn",
+   "exaltation_lord": "Mars",
+   "triplicity_lords": {
+    "day": "Venus",
+    "night": "Moon",
+    "participating": "Mars"
+   },
+   "bound_lord": "Venus",
+   "face_lord": "Sun",
+   "exaltation_degree_distance": null
+  }
+ },
+ "solar_phase": {
+  "Moon": {
+   "elongation": 91.94,
+   "state": "free of the beams",
+   "oriental": null,
+   "retrograde": false,
+   "phase_change_7d": "sinking under the beams within 7 days (weakening)",
+   "moon_phase": "waning"
+  },
+  "Mercury": {
+   "elongation": 13.85,
+   "state": "under the beams",
+   "oriental": false,
+   "retrograde": false,
+   "phase_change_7d": "emerging from the beams within 7 days (strengthening)"
+  },
+  "Venus": {
+   "elongation": 28.38,
+   "state": "free of the beams",
+   "oriental": true,
+   "retrograde": false,
+   "phase_change_7d": null
+  },
+  "Mars": {
+   "elongation": 80.75,
+   "state": "free of the beams",
+   "oriental": true,
+   "retrograde": false,
+   "phase_change_7d": null
+  },
+  "Jupiter": {
+   "elongation": 0.06,
+   "state": "cazimi",
+   "oriental": true,
+   "retrograde": false,
+   "phase_change_7d": null
+  },
+  "Saturn": {
+   "elongation": 179.41,
+   "state": "free of the beams",
+   "oriental": false,
+   "retrograde": true,
+   "phase_change_7d": null
+  },
+  "Uranus": {
+   "elongation": 164.41,
+   "state": "free of the beams",
+   "oriental": false,
+   "retrograde": true,
+   "phase_change_7d": null
+  },
+  "Neptune": {
+   "elongation": 170.36,
+   "state": "free of the beams",
+   "oriental": false,
+   "retrograde": true,
+   "phase_change_7d": null
+  },
+  "Pluto": {
+   "elongation": 112.43,
+   "state": "free of the beams",
+   "oriental": false,
+   "retrograde": true,
+   "phase_change_7d": null
+  }
+ },
+ "house_rulers": [
+  {
+   "house": 1,
+   "sign": "Virgo",
+   "lord": "Mercury",
+   "lord_in_house": 12,
+   "lord_in_sign": "Leo",
+   "lord_sees_house": false,
+   "modern_co_ruler": null,
+   "occupants": []
+  },
+  {
+   "house": 2,
+   "sign": "Libra",
+   "lord": "Venus",
+   "lord_in_house": 10,
+   "lord_in_sign": "Gemini",
+   "lord_sees_house": true,
+   "modern_co_ruler": null,
+   "occupants": []
+  },
+  {
+   "house": 3,
+   "sign": "Scorpio",
+   "lord": "Mars",
+   "lord_in_house": 9,
+   "lord_in_sign": "Taurus",
+   "lord_sees_house": true,
+   "modern_co_ruler": "Pluto",
+   "occupants": [
+    "Pluto"
+   ]
+  },
+  {
+   "house": 4,
+   "sign": "Sagittarius",
+   "lord": "Jupiter",
+   "lord_in_house": 11,
+   "lord_in_sign": "Cancer",
+   "lord_sees_house": false,
+   "modern_co_ruler": null,
+   "occupants": []
+  },
+  {
+   "house": 5,
+   "sign": "Capricorn",
+   "lord": "Saturn",
+   "lord_in_house": 5,
+   "lord_in_sign": "Capricorn",
+   "lord_sees_house": true,
+   "modern_co_ruler": null,
+   "occupants": [
+    "Saturn",
+    "Uranus",
+    "Neptune"
+   ]
+  },
+  {
+   "house": 6,
+   "sign": "Aquarius",
+   "lord": "Saturn",
+   "lord_in_house": 5,
+   "lord_in_sign": "Capricorn",
+   "lord_sees_house": false,
+   "modern_co_ruler": "Uranus",
+   "occupants": []
+  },
+  {
+   "house": 7,
+   "sign": "Pisces",
+   "lord": "Jupiter",
+   "lord_in_house": 11,
+   "lord_in_sign": "Cancer",
+   "lord_sees_house": true,
+   "modern_co_ruler": "Neptune",
+   "occupants": []
+  },
+  {
+   "house": 8,
+   "sign": "Aries",
+   "lord": "Mars",
+   "lord_in_house": 9,
+   "lord_in_sign": "Taurus",
+   "lord_sees_house": false,
+   "modern_co_ruler": null,
+   "occupants": [
+    "Moon"
+   ]
+  },
+  {
+   "house": 9,
+   "sign": "Taurus",
+   "lord": "Venus",
+   "lord_in_house": 10,
+   "lord_in_sign": "Gemini",
+   "lord_sees_house": false,
+   "modern_co_ruler": null,
+   "occupants": [
+    "Mars"
+   ]
+  },
+  {
+   "house": 10,
+   "sign": "Gemini",
+   "lord": "Mercury",
+   "lord_in_house": 12,
+   "lord_in_sign": "Leo",
+   "lord_sees_house": true,
+   "modern_co_ruler": null,
+   "occupants": [
+    "Venus"
+   ]
+  },
+  {
+   "house": 11,
+   "sign": "Cancer",
+   "lord": "Moon",
+   "lord_in_house": 8,
+   "lord_in_sign": "Aries",
+   "lord_sees_house": true,
+   "modern_co_ruler": null,
+   "occupants": [
+    "Sun",
+    "Jupiter"
+   ]
+  },
+  {
+   "house": 12,
+   "sign": "Leo",
+   "lord": "Sun",
+   "lord_in_house": 11,
+   "lord_in_sign": "Cancer",
+   "lord_sees_house": false,
+   "modern_co_ruler": null,
+   "occupants": [
+    "Mercury"
+   ]
+  }
+ ],
+ "aspects_by_sign": [
+  {
+   "a": "Sun",
+   "b": "Jupiter",
+   "mode": "sign",
+   "kind": "conjunction",
+   "orb": 0.06,
+   "applying": false,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": null,
+   "note": ""
+  },
+  {
+   "a": "Jupiter",
+   "b": "Saturn",
+   "mode": "sign",
+   "kind": "opposition",
+   "orb": 0.53,
+   "applying": false,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": null,
+   "note": ""
+  },
+  {
+   "a": "Sun",
+   "b": "Saturn",
+   "mode": "sign",
+   "kind": "opposition",
+   "orb": 0.59,
+   "applying": false,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": null,
+   "note": ""
+  },
+  {
+   "a": "Moon",
+   "b": "Saturn",
+   "mode": "sign",
+   "kind": "square",
+   "orb": 1.35,
+   "applying": true,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Saturn",
+   "note": ""
+  },
+  {
+   "a": "Moon",
+   "b": "Jupiter",
+   "mode": "sign",
+   "kind": "square",
+   "orb": 1.88,
+   "applying": true,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Moon",
+   "note": ""
+  },
+  {
+   "a": "Sun",
+   "b": "Moon",
+   "mode": "sign",
+   "kind": "square",
+   "orb": 1.94,
+   "applying": true,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Moon",
+   "note": ""
+  },
+  {
+   "a": "Moon",
+   "b": "Venus",
+   "mode": "sign",
+   "kind": "sextile",
+   "orb": 3.56,
+   "applying": true,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Moon",
+   "note": ""
+  },
+  {
+   "a": "Saturn",
+   "b": "ASC",
+   "mode": "sign",
+   "kind": "trine",
+   "orb": 4.33,
+   "applying": null,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "ASC",
+   "note": ""
+  },
+  {
+   "a": "Mercury",
+   "b": "Mars",
+   "mode": "sign",
+   "kind": "square",
+   "orb": 4.6,
+   "applying": false,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Mars",
+   "note": ""
+  },
+  {
+   "a": "Jupiter",
+   "b": "ASC",
+   "mode": "sign",
+   "kind": "sextile",
+   "orb": 4.86,
+   "applying": null,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Jupiter",
+   "note": ""
+  },
+  {
+   "a": "Sun",
+   "b": "ASC",
+   "mode": "sign",
+   "kind": "sextile",
+   "orb": 4.92,
+   "applying": null,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Sun",
+   "note": ""
+  },
+  {
+   "a": "Moon",
+   "b": "MC",
+   "mode": "sign",
+   "kind": "sextile",
+   "orb": 5.02,
+   "applying": null,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Moon",
+   "note": ""
+  },
+  {
+   "a": "Venus",
+   "b": "ASC",
+   "mode": "sign",
+   "kind": "square",
+   "orb": 6.54,
+   "applying": null,
+   "within_orb": false,
+   "out_of_sign": false,
+   "overcoming": "Venus",
+   "note": ""
+  },
+  {
+   "a": "Venus",
+   "b": "MC",
+   "mode": "sign",
+   "kind": "conjunction",
+   "orb": 8.58,
+   "applying": null,
+   "within_orb": false,
+   "out_of_sign": false,
+   "overcoming": null,
+   "note": ""
+  },
+  {
+   "a": "Mercury",
+   "b": "MC",
+   "mode": "sign",
+   "kind": "sextile",
+   "orb": 9.19,
+   "applying": null,
+   "within_orb": false,
+   "out_of_sign": false,
+   "overcoming": "MC",
+   "note": ""
+  },
+  {
+   "a": "Moon",
+   "b": "Mercury",
+   "mode": "sign",
+   "kind": "trine",
+   "orb": 14.21,
+   "applying": false,
+   "within_orb": false,
+   "out_of_sign": false,
+   "overcoming": "Moon",
+   "note": ""
+  },
+  {
+   "a": "Mars",
+   "b": "ASC",
+   "mode": "sign",
+   "kind": "trine",
+   "orb": 15.83,
+   "applying": null,
+   "within_orb": false,
+   "out_of_sign": false,
+   "overcoming": "Mars",
+   "note": ""
+  },
+  {
+   "a": "Mercury",
+   "b": "Venus",
+   "mode": "sign",
+   "kind": "sextile",
+   "orb": 17.77,
+   "applying": true,
+   "within_orb": false,
+   "out_of_sign": false,
+   "overcoming": "Venus",
+   "note": ""
+  },
+  {
+   "a": "Mars",
+   "b": "Saturn",
+   "mode": "sign",
+   "kind": "trine",
+   "orb": 20.16,
+   "applying": true,
+   "within_orb": false,
+   "out_of_sign": false,
+   "overcoming": "Saturn",
+   "note": ""
+  },
+  {
+   "a": "Mars",
+   "b": "Jupiter",
+   "mode": "sign",
+   "kind": "sextile",
+   "orb": 20.69,
+   "applying": true,
+   "within_orb": false,
+   "out_of_sign": false,
+   "overcoming": "Mars",
+   "note": ""
+  },
+  {
+   "a": "Sun",
+   "b": "Mars",
+   "mode": "sign",
+   "kind": "sextile",
+   "orb": 20.75,
+   "applying": false,
+   "within_orb": false,
+   "out_of_sign": false,
+   "overcoming": "Mars",
+   "note": ""
+  }
+ ],
+ "aspects_by_degree_moiety": [
+  {
+   "a": "Sun",
+   "b": "Jupiter",
+   "mode": "degree",
+   "kind": "conjunction",
+   "orb": 0.06,
+   "applying": false,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": null,
+   "note": ""
+  },
+  {
+   "a": "Jupiter",
+   "b": "Saturn",
+   "mode": "degree",
+   "kind": "opposition",
+   "orb": 0.53,
+   "applying": false,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": null,
+   "note": ""
+  },
+  {
+   "a": "Sun",
+   "b": "Saturn",
+   "mode": "degree",
+   "kind": "opposition",
+   "orb": 0.59,
+   "applying": false,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": null,
+   "note": ""
+  },
+  {
+   "a": "Moon",
+   "b": "Saturn",
+   "mode": "degree",
+   "kind": "square",
+   "orb": 1.35,
+   "applying": true,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Saturn",
+   "note": ""
+  },
+  {
+   "a": "Moon",
+   "b": "Jupiter",
+   "mode": "degree",
+   "kind": "square",
+   "orb": 1.88,
+   "applying": true,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Moon",
+   "note": ""
+  },
+  {
+   "a": "Sun",
+   "b": "Moon",
+   "mode": "degree",
+   "kind": "square",
+   "orb": 1.94,
+   "applying": true,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Moon",
+   "note": ""
+  },
+  {
+   "a": "Moon",
+   "b": "Venus",
+   "mode": "degree",
+   "kind": "sextile",
+   "orb": 3.56,
+   "applying": true,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Moon",
+   "note": ""
+  },
+  {
+   "a": "Saturn",
+   "b": "ASC",
+   "mode": "degree",
+   "kind": "trine",
+   "orb": 4.33,
+   "applying": null,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "ASC",
+   "note": ""
+  },
+  {
+   "a": "Mercury",
+   "b": "Mars",
+   "mode": "degree",
+   "kind": "square",
+   "orb": 4.6,
+   "applying": false,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Mars",
+   "note": ""
+  },
+  {
+   "a": "Jupiter",
+   "b": "ASC",
+   "mode": "degree",
+   "kind": "sextile",
+   "orb": 4.86,
+   "applying": null,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Jupiter",
+   "note": ""
+  },
+  {
+   "a": "Sun",
+   "b": "ASC",
+   "mode": "degree",
+   "kind": "sextile",
+   "orb": 4.92,
+   "applying": null,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Sun",
+   "note": ""
+  },
+  {
+   "a": "Moon",
+   "b": "MC",
+   "mode": "degree",
+   "kind": "sextile",
+   "orb": 5.02,
+   "applying": null,
+   "within_orb": true,
+   "out_of_sign": false,
+   "overcoming": "Moon",
+   "note": ""
+  },
+  {
+   "a": "Sun",
+   "b": "Mars",
+   "mode": "degree",
+   "kind": "square",
+   "orb": 9.25,
+   "applying": true,
+   "within_orb": true,
+   "out_of_sign": true,
+   "overcoming": null,
+   "note": "signs do not aspect (traditionally void)"
+  }
+ ],
+ "aversions": [
+  [
+   "Sun",
+   "Mercury",
+   "adjacent"
+  ],
+  [
+   "Sun",
+   "Venus",
+   "adjacent"
+  ],
+  [
+   "Moon",
+   "Mars",
+   "adjacent"
+  ],
+  [
+   "Moon",
+   "ASC",
+   "6th/8th"
+  ],
+  [
+   "Mercury",
+   "Jupiter",
+   "adjacent"
+  ],
+  [
+   "Mercury",
+   "Saturn",
+   "6th/8th"
+  ],
+  [
+   "Mercury",
+   "ASC",
+   "adjacent"
+  ],
+  [
+   "Venus",
+   "Mars",
+   "adjacent"
+  ],
+  [
+   "Venus",
+   "Jupiter",
+   "adjacent"
+  ],
+  [
+   "Venus",
+   "Saturn",
+   "6th/8th"
+  ]
+ ],
+ "receptions": [
+  {
+   "type": "mutual",
+   "a": "Sun",
+   "b": "Moon",
+   "by": [
+    "domicile",
+    "exaltation"
+   ],
+   "in_aspect": "square"
+  },
+  {
+   "type": "reception",
+   "receiver": "Jupiter",
+   "received": "Sun",
+   "by": [
+    "exaltation"
+   ],
+   "in_aspect": "conjunction"
+  },
+  {
+   "type": "mutual",
+   "a": "Moon",
+   "b": "Mars",
+   "by": [
+    "domicile",
+    "exaltation"
+   ],
+   "in_aspect": null
+  },
+  {
+   "type": "reception",
+   "receiver": "Moon",
+   "received": "Jupiter",
+   "by": [
+    "domicile"
+   ],
+   "in_aspect": "square"
+  },
+  {
+   "type": "reception",
+   "receiver": "Mercury",
+   "received": "Venus",
+   "by": [
+    "domicile"
+   ],
+   "in_aspect": "sextile"
+  },
+  {
+   "type": "reception",
+   "receiver": "Mars",
+   "received": "Saturn",
+   "by": [
+    "exaltation"
+   ],
+   "in_aspect": "trine"
+  }
+ ],
+ "dispositors": {
+  "chains": {
+   "Sun": [
+    "Sun",
+    "Moon",
+    "Mars",
+    "Venus",
+    "Mercury",
+    "Sun"
+   ],
+   "Moon": [
+    "Moon",
+    "Mars",
+    "Venus",
+    "Mercury",
+    "Sun",
+    "Moon"
+   ],
+   "Mercury": [
+    "Mercury",
+    "Sun",
+    "Moon",
+    "Mars",
+    "Venus",
+    "Mercury"
+   ],
+   "Venus": [
+    "Venus",
+    "Mercury",
+    "Sun",
+    "Moon",
+    "Mars",
+    "Venus"
+   ],
+   "Mars": [
+    "Mars",
+    "Venus",
+    "Mercury",
+    "Sun",
+    "Moon",
+    "Mars"
+   ],
+   "Jupiter": [
+    "Jupiter",
+    "Moon",
+    "Mars",
+    "Venus",
+    "Mercury",
+    "Sun",
+    "Moon"
+   ],
+   "Saturn": [
+    "Saturn"
+   ]
+  },
+  "final_dispositors": [
+   "Saturn"
+  ],
+  "mutual_loops": [
+   [
+    "Mars",
+    "Mercury",
+    "Moon",
+    "Sun",
+    "Venus"
+   ]
+  ]
+ },
+ "testimonies": {
+  "Sun": {
+   "contacts": [
+    {
+     "from": "Mars",
+     "nature": "malefic",
+     "of_sect": false,
+     "aspect": "sextile",
+     "orb": 20.75,
+     "overcomes_it": true
+    },
+    {
+     "from": "Jupiter",
+     "nature": "benefic",
+     "of_sect": true,
+     "aspect": "conjunction",
+     "orb": 0.06,
+     "overcomes_it": false
+    },
+    {
+     "from": "Saturn",
+     "nature": "malefic",
+     "of_sect": true,
+     "aspect": "opposition",
+     "orb": 0.59,
+     "overcomes_it": false
+    }
+   ],
+   "maltreatment": [
+    "Saturn opposition"
+   ],
+   "bonification": [
+    "Jupiter conjunction"
+   ]
+  },
+  "Moon": {
+   "contacts": [
+    {
+     "from": "Venus",
+     "nature": "benefic",
+     "of_sect": false,
+     "aspect": "sextile",
+     "orb": 3.56,
+     "overcomes_it": false
+    },
+    {
+     "from": "Jupiter",
+     "nature": "benefic",
+     "of_sect": true,
+     "aspect": "square",
+     "orb": 1.88,
+     "overcomes_it": false
+    },
+    {
+     "from": "Saturn",
+     "nature": "malefic",
+     "of_sect": true,
+     "aspect": "square",
+     "orb": 1.35,
+     "overcomes_it": true
+    }
+   ],
+   "maltreatment": [
+    "Saturn square (overcoming)"
+   ],
+   "bonification": [
+    "Venus sextile"
+   ]
+  },
+  "Mercury": {
+   "contacts": [
+    {
+     "from": "Venus",
+     "nature": "benefic",
+     "of_sect": false,
+     "aspect": "sextile",
+     "orb": 17.77,
+     "overcomes_it": true
+    },
+    {
+     "from": "Mars",
+     "nature": "malefic",
+     "of_sect": false,
+     "aspect": "square",
+     "orb": 4.6,
+     "overcomes_it": true
+    }
+   ],
+   "maltreatment": [
+    "Mars square (overcoming)"
+   ],
+   "bonification": [
+    "Venus sextile (overcoming)"
+   ]
+  },
+  "Venus": {
+   "contacts": [],
+   "maltreatment": [],
+   "bonification": []
+  },
+  "Mars": {
+   "contacts": [
+    {
+     "from": "Jupiter",
+     "nature": "benefic",
+     "of_sect": true,
+     "aspect": "sextile",
+     "orb": 20.69,
+     "overcomes_it": false
+    },
+    {
+     "from": "Saturn",
+     "nature": "malefic",
+     "of_sect": true,
+     "aspect": "trine",
+     "orb": 20.16,
+     "overcomes_it": true
+    }
+   ],
+   "maltreatment": [],
+   "bonification": [
+    "Jupiter sextile"
+   ]
+  },
+  "Jupiter": {
+   "contacts": [
+    {
+     "from": "Mars",
+     "nature": "malefic",
+     "of_sect": false,
+     "aspect": "sextile",
+     "orb": 20.69,
+     "overcomes_it": true
+    },
+    {
+     "from": "Saturn",
+     "nature": "malefic",
+     "of_sect": true,
+     "aspect": "opposition",
+     "orb": 0.53,
+     "overcomes_it": false
+    }
+   ],
+   "maltreatment": [
+    "Saturn opposition"
+   ],
+   "bonification": []
+  },
+  "Saturn": {
+   "contacts": [
+    {
+     "from": "Mars",
+     "nature": "malefic",
+     "of_sect": false,
+     "aspect": "trine",
+     "orb": 20.16,
+     "overcomes_it": false
+    },
+    {
+     "from": "Jupiter",
+     "nature": "benefic",
+     "of_sect": true,
+     "aspect": "opposition",
+     "orb": 0.53,
+     "overcomes_it": false
+    }
+   ],
+   "maltreatment": [],
+   "bonification": []
+  }
+ },
+ "enclosures": {},
+ "lots": {
+  "Fortune": {
+   "lon": 75.7052,
+   "pos": "15°42' Gemini",
+   "house": 10,
+   "lord": "Mercury"
+  },
+  "Spirit": {
+   "lon": 259.5816,
+   "pos": "19°35' Sagittarius",
+   "house": 4,
+   "lord": "Jupiter"
+  },
+  "Eros": {
+   "lon": 352.2482,
+   "pos": "22°15' Pisces",
+   "house": 7,
+   "lord": "Jupiter"
+  },
+  "Necessity": {
+   "lon": 116.928,
+   "pos": "26°56' Cancer",
+   "house": 11,
+   "lord": "Moon"
+  },
+  "Courage": {
+   "lon": 211.532,
+   "pos": "1°32' Scorpio",
+   "house": 3,
+   "lord": "Mars"
+  },
+  "Victory": {
+   "lon": 20.569,
+   "pos": "20°34' Aries",
+   "house": 8,
+   "lord": "Mars"
+  },
+  "Nemesis": {
+   "lon": 311.371,
+   "pos": "11°22' Aquarius",
+   "house": 6,
+   "lord": "Saturn"
+  }
+ },
+ "balance": {
+  "element": {
+   "fire": [
+    "Moon",
+    "Mercury"
+   ],
+   "earth": [
+    "Mars",
+    "Saturn",
+    "ASC"
+   ],
+   "air": [
+    "Venus"
+   ],
+   "water": [
+    "Sun",
+    "Jupiter"
+   ]
+  },
+  "modality": {
+   "cardinal": [
+    "Sun",
+    "Moon",
+    "Jupiter",
+    "Saturn"
+   ],
+   "fixed": [
+    "Mercury",
+    "Mars"
+   ],
+   "mutable": [
+    "Venus",
+    "ASC"
+   ]
+  }
+ },
+ "lunation": {
+  "elongation": 268.06,
+  "phase": "last quarter",
+  "prenatal_eclipse_hint": null
+ },
+ "modern": {
+  "outer_planets": {
+   "Uranus": {
+    "pos": "6°58' Capricorn",
+    "house_whole_sign": 5,
+    "house_quadrant": 4,
+    "retrograde": true
+   },
+   "Neptune": {
+    "pos": "12°56' Capricorn",
+    "house_whole_sign": 5,
+    "house_quadrant": 4,
+    "retrograde": true
+   },
+   "Pluto": {
+    "pos": "15°00' Scorpio",
+    "house_whole_sign": 3,
+    "house_quadrant": 3,
+    "retrograde": true
+   }
+  },
+  "aspects_modern_orbs": [
+   {
+    "a": "Sun",
+    "b": "Jupiter",
+    "mode": "degree",
+    "kind": "conjunction",
+    "orb": 0.06,
+    "applying": false,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": null,
+    "note": ""
+   },
+   {
+    "a": "Jupiter",
+    "b": "Saturn",
+    "mode": "degree",
+    "kind": "opposition",
+    "orb": 0.53,
+    "applying": false,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": null,
+    "note": ""
+   },
+   {
+    "a": "Sun",
+    "b": "Saturn",
+    "mode": "degree",
+    "kind": "opposition",
+    "orb": 0.59,
+    "applying": false,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": null,
+    "note": ""
+   },
+   {
+    "a": "Moon",
+    "b": "Saturn",
+    "mode": "degree",
+    "kind": "square",
+    "orb": 1.35,
+    "applying": true,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Saturn",
+    "note": ""
+   },
+   {
+    "a": "Moon",
+    "b": "Jupiter",
+    "mode": "degree",
+    "kind": "square",
+    "orb": 1.88,
+    "applying": true,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Moon",
+    "note": ""
+   },
+   {
+    "a": "Sun",
+    "b": "Moon",
+    "mode": "degree",
+    "kind": "square",
+    "orb": 1.94,
+    "applying": true,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Moon",
+    "note": ""
+   },
+   {
+    "a": "Neptune",
+    "b": "Pluto",
+    "mode": "degree",
+    "kind": "sextile",
+    "orb": 2.07,
+    "applying": false,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Pluto",
+    "note": ""
+   },
+   {
+    "a": "Pluto",
+    "b": "ASC",
+    "mode": "degree",
+    "kind": "sextile",
+    "orb": 2.64,
+    "applying": null,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "ASC",
+    "note": ""
+   },
+   {
+    "a": "Moon",
+    "b": "Venus",
+    "mode": "degree",
+    "kind": "sextile",
+    "orb": 3.56,
+    "applying": true,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Moon",
+    "note": ""
+   },
+   {
+    "a": "Saturn",
+    "b": "ASC",
+    "mode": "degree",
+    "kind": "trine",
+    "orb": 4.33,
+    "applying": null,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "ASC",
+    "note": ""
+   },
+   {
+    "a": "Mercury",
+    "b": "Mars",
+    "mode": "degree",
+    "kind": "square",
+    "orb": 4.6,
+    "applying": false,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Mars",
+    "note": ""
+   },
+   {
+    "a": "Neptune",
+    "b": "ASC",
+    "mode": "degree",
+    "kind": "trine",
+    "orb": 4.72,
+    "applying": null,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "ASC",
+    "note": ""
+   },
+   {
+    "a": "Jupiter",
+    "b": "ASC",
+    "mode": "degree",
+    "kind": "sextile",
+    "orb": 4.86,
+    "applying": null,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Jupiter",
+    "note": ""
+   },
+   {
+    "a": "Sun",
+    "b": "ASC",
+    "mode": "degree",
+    "kind": "sextile",
+    "orb": 4.92,
+    "applying": null,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Sun",
+    "note": ""
+   },
+   {
+    "a": "Moon",
+    "b": "MC",
+    "mode": "degree",
+    "kind": "sextile",
+    "orb": 5.02,
+    "applying": null,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Moon",
+    "note": ""
+   },
+   {
+    "a": "Mars",
+    "b": "Uranus",
+    "mode": "degree",
+    "kind": "trine",
+    "orb": 5.16,
+    "applying": true,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Uranus",
+    "note": ""
+   },
+   {
+    "a": "Uranus",
+    "b": "Neptune",
+    "mode": "degree",
+    "kind": "conjunction",
+    "orb": 5.95,
+    "applying": false,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": null,
+    "note": ""
+   },
+   {
+    "a": "Venus",
+    "b": "ASC",
+    "mode": "degree",
+    "kind": "square",
+    "orb": 6.54,
+    "applying": null,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Venus",
+    "note": ""
+   },
+   {
+    "a": "Sun",
+    "b": "Pluto",
+    "mode": "degree",
+    "kind": "trine",
+    "orb": 7.57,
+    "applying": false,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Sun",
+    "note": ""
+   },
+   {
+    "a": "Moon",
+    "b": "Neptune",
+    "mode": "degree",
+    "kind": "square",
+    "orb": 7.7,
+    "applying": false,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": "Neptune",
+    "note": ""
+   },
+   {
+    "a": "Sun",
+    "b": "Neptune",
+    "mode": "degree",
+    "kind": "opposition",
+    "orb": 9.64,
+    "applying": false,
+    "within_orb": true,
+    "out_of_sign": false,
+    "overcoming": null,
+    "note": ""
+   }
+  ],
+  "nodes_and_points": {
+   "North Node": "7°22' Aquarius",
+   "South Node": "7°22' Leo",
+   "Lilith": "28°17' Scorpio",
+   "Chiron": "19°12' Cancer"
+  },
+  "quadrant_houses": {
+   "system": "P",
+   "cusps": [
+    "17°39' Virgo",
+    "12°30' Libra",
+    "12°10' Scorpio",
+    "15°37' Sagittarius",
+    "19°37' Capricorn",
+    "20°42' Aquarius",
+    "17°39' Pisces",
+    "12°30' Aries",
+    "12°10' Taurus",
+    "15°37' Gemini",
+    "19°37' Cancer",
+    "20°42' Leo"
+   ]
+  },
+  "modern_rulers": {
+   "Scorpio": "Pluto",
+   "Aquarius": "Uranus",
+   "Pisces": "Neptune"
+  }
+ },
+ "uranian_midpoints": [
+  {
+   "point": "Neptune",
+   "midpoint": "Venus/Mars",
+   "midpoint_lon": 58.0,
+   "angle": 225,
+   "orb": 0.08
+  },
+  {
+   "point": "Jupiter",
+   "midpoint": "Mars/Neptune",
+   "midpoint_lon": 337.37,
+   "angle": 135,
+   "orb": 0.14
+  },
+  {
+   "point": "ASC",
+   "midpoint": "Moon/Pluto",
+   "midpoint_lon": 302.81,
+   "angle": 225,
+   "orb": 0.17
+  },
+  {
+   "point": "Saturn",
+   "midpoint": "Uranus/North Node",
+   "midpoint_lon": 292.17,
+   "angle": 0,
+   "orb": 0.19
+  },
+  {
+   "point": "Mars",
+   "midpoint": "ASC/MC",
+   "midpoint_lon": 121.63,
+   "angle": 270,
+   "orb": 0.19
+  },
+  {
+   "point": "Sun",
+   "midpoint": "Mars/Neptune",
+   "midpoint_lon": 337.37,
+   "angle": 135,
+   "orb": 0.2
+  },
+  {
+   "point": "Jupiter",
+   "midpoint": "Sun/Saturn",
+   "midpoint_lon": 202.27,
+   "angle": 270,
+   "orb": 0.23
+  },
+  {
+   "point": "Saturn",
+   "midpoint": "Mercury/Uranus",
+   "midpoint_lon": 201.7,
+   "angle": 90,
+   "orb": 0.28
+  },
+  {
+   "point": "Pluto",
+   "midpoint": "Neptune/ASC",
+   "midpoint_lon": 225.28,
+   "angle": 0,
+   "orb": 0.28
+  },
+  {
+   "point": "Sun",
+   "midpoint": "Jupiter/Saturn",
+   "midpoint_lon": 202.24,
+   "angle": 270,
+   "orb": 0.32
+  },
+  {
+   "point": "Jupiter",
+   "midpoint": "Uranus/North Node",
+   "midpoint_lon": 292.17,
+   "angle": 180,
+   "orb": 0.34
+  },
+  {
+   "point": "Saturn",
+   "midpoint": "Sun/Moon",
+   "midpoint_lon": 66.6,
+   "angle": 225,
+   "orb": 0.38
+  },
+  {
+   "point": "Saturn",
+   "midpoint": "Mars/Neptune",
+   "midpoint_lon": 337.37,
+   "angle": 315,
+   "orb": 0.39
+  },
+  {
+   "point": "Sun",
+   "midpoint": "Uranus/North Node",
+   "midpoint_lon": 292.17,
+   "angle": 180,
+   "orb": 0.4
+  },
+  {
+   "point": "Saturn",
+   "midpoint": "Moon/Jupiter",
+   "midpoint_lon": 66.57,
+   "angle": 225,
+   "orb": 0.41
+  },
+  {
+   "point": "Neptune",
+   "midpoint": "North Node/ASC",
+   "midpoint_lon": 237.5,
+   "angle": 45,
+   "orb": 0.42
+  },
+  {
+   "point": "Uranus",
+   "midpoint": "Moon/Venus",
+   "midpoint_lon": 52.41,
+   "angle": 225,
+   "orb": 0.43
+  },
+  {
+   "point": "Mercury",
+   "midpoint": "Venus/ASC",
+   "midpoint_lon": 125.91,
+   "angle": 0,
+   "orb": 0.51
+  },
+  {
+   "point": "Saturn",
+   "midpoint": "Sun/Jupiter",
+   "midpoint_lon": 112.54,
+   "angle": 180,
+   "orb": 0.56
+  },
+  {
+   "point": "Pluto",
+   "midpoint": "Venus/Uranus",
+   "midpoint_lon": 0.58,
+   "angle": 225,
+   "orb": 0.58
+  },
+  {
+   "point": "MC",
+   "midpoint": "Sun/North Node",
+   "midpoint_lon": 29.96,
+   "angle": 45,
+   "orb": 0.65
+  },
+  {
+   "point": "MC",
+   "midpoint": "Jupiter/North Node",
+   "midpoint_lon": 29.93,
+   "angle": 45,
+   "orb": 0.68
+  },
+  {
+   "point": "Pluto",
+   "midpoint": "Neptune/MC",
+   "midpoint_lon": 359.27,
+   "angle": 225,
+   "orb": 0.73
+  },
+  {
+   "point": "Venus",
+   "midpoint": "Mars/Pluto",
+   "midpoint_lon": 308.41,
+   "angle": 135,
+   "orb": 0.78
+  },
+  {
+   "point": "Jupiter",
+   "midpoint": "Mercury/Uranus",
+   "midpoint_lon": 201.7,
+   "angle": 270,
+   "orb": 0.81
+  },
+  {
+   "point": "ASC",
+   "midpoint": "Saturn/Pluto",
+   "midpoint_lon": 258.49,
+   "angle": 270,
+   "orb": 0.85
+  },
+  {
+   "point": "Sun",
+   "midpoint": "Mercury/Uranus",
+   "midpoint_lon": 201.7,
+   "angle": 270,
+   "orb": 0.87
+  },
+  {
+   "point": "Neptune",
+   "midpoint": "Moon/Uranus",
+   "midpoint_lon": 328.8,
+   "angle": 315,
+   "orb": 0.88
+  },
+  {
+   "point": "Neptune",
+   "midpoint": "Mercury/ASC",
+   "midpoint_lon": 147.03,
+   "angle": 135,
+   "orb": 0.89
+  },
+  {
+   "point": "Jupiter",
+   "midpoint": "Sun/Moon",
+   "midpoint_lon": 66.6,
+   "angle": 45,
+   "orb": 0.91
+  },
+  {
+   "point": "MC",
+   "midpoint": "Saturn/North Node",
+   "midpoint_lon": 299.67,
+   "angle": 135,
+   "orb": 0.94
+  },
+  {
+   "point": "Sun",
+   "midpoint": "Moon/Jupiter",
+   "midpoint_lon": 66.57,
+   "angle": 45,
+   "orb": 1.0
+  },
+  {
+   "point": "Mars",
+   "midpoint": "Moon/Pluto",
+   "midpoint_lon": 302.81,
+   "angle": 90,
+   "orb": 1.0
+  },
+  {
+   "point": "Moon",
+   "midpoint": "Venus/Pluto",
+   "midpoint_lon": 154.59,
+   "angle": 225,
+   "orb": 1.04
+  },
+  {
+   "point": "North Node",
+   "midpoint": "Mars/Pluto",
+   "midpoint_lon": 308.41,
+   "angle": 0,
+   "orb": 1.05
+  },
+  {
+   "point": "Moon",
+   "midpoint": "Mercury/Uranus",
+   "midpoint_lon": 201.7,
+   "angle": 180,
+   "orb": 1.07
+  },
+  {
+   "point": "MC",
+   "midpoint": "Sun/Mercury",
+   "midpoint_lon": 119.49,
+   "angle": 315,
+   "orb": 1.11
+  },
+  {
+   "point": "Uranus",
+   "midpoint": "Venus/Saturn",
+   "midpoint_lon": 8.08,
+   "angle": 270,
+   "orb": 1.11
+  },
+  {
+   "point": "ASC",
+   "midpoint": "Jupiter/Pluto",
+   "midpoint_lon": 168.75,
+   "angle": 0,
+   "orb": 1.11
+  },
+  {
+   "point": "ASC",
+   "midpoint": "Sun/Pluto",
+   "midpoint_lon": 168.78,
+   "angle": 0,
+   "orb": 1.14
+  },
+  {
+   "point": "MC",
+   "midpoint": "Mercury/Jupiter",
+   "midpoint_lon": 119.46,
+   "angle": 315,
+   "orb": 1.14
+  },
+  {
+   "point": "Jupiter",
+   "midpoint": "Moon/Saturn",
+   "midpoint_lon": 336.3,
+   "angle": 135,
+   "orb": 1.2
+  },
+  {
+   "point": "Moon",
+   "midpoint": "Mars/Uranus",
+   "midpoint_lon": 334.4,
+   "angle": 45,
+   "orb": 1.23
+  },
+  {
+   "point": "Sun",
+   "midpoint": "Moon/Saturn",
+   "midpoint_lon": 336.3,
+   "angle": 135,
+   "orb": 1.26
+  },
+  {
+   "point": "Uranus",
+   "midpoint": "Venus/Jupiter",
+   "midpoint_lon": 98.35,
+   "angle": 180,
+   "orb": 1.37
+  },
+  {
+   "point": "Uranus",
+   "midpoint": "Sun/Venus",
+   "midpoint_lon": 98.38,
+   "angle": 180,
+   "orb": 1.4
+  },
+  {
+   "point": "MC",
+   "midpoint": "Mercury/Saturn",
+   "midpoint_lon": 209.2,
+   "angle": 225,
+   "orb": 1.41
+  },
+  {
+   "point": "North Node",
+   "midpoint": "Venus/ASC",
+   "midpoint_lon": 125.91,
+   "angle": 180,
+   "orb": 1.44
+  },
+  {
+   "point": "Neptune",
+   "midpoint": "North Node/MC",
+   "midpoint_lon": 11.48,
+   "angle": 270,
+   "orb": 1.44
+  },
+  {
+   "point": "ASC",
+   "midpoint": "Mercury/Mars",
+   "midpoint_lon": 79.12,
+   "angle": 90,
+   "orb": 1.48
+  }
+ ],
+ "fixed_stars": [
+  {
+   "star": "Zuben Elgenubi",
+   "star_lon": 224.96,
+   "point": "Pluto",
+   "contact": "conjunction",
+   "orb": 0.04
+  },
+  {
+   "star": "Rasalgethi",
+   "star_lon": 256.03,
+   "point": "MC",
+   "contact": "opposition",
+   "orb": 0.42
+  },
+  {
+   "star": "Pollux",
+   "star_lon": 113.08,
+   "point": "Sun",
+   "contact": "conjunction",
+   "orb": 0.52
+  },
+  {
+   "star": "Pollux",
+   "star_lon": 113.08,
+   "point": "Jupiter",
+   "contact": "conjunction",
+   "orb": 0.58
+  }
+ ],
+ "time_lords": {
+  "as_of": "2026-12-06T12:00:00+03:00",
+  "profection": {
+   "age": 36,
+   "year_house": 1,
+   "year_sign": "Virgo",
+   "lord_of_year": "Mercury",
+   "lord_of_year_natal_house": 12,
+   "year_runs": "2026-07-15 -> 2027-07-15",
+   "month_sign": "Capricorn",
+   "lord_of_month": "Saturn",
+   "note": "whole-sign annual profection from the ASC; monthly = +1 sign per 30.44 days from birthday",
+   "planets_in_year_sign": []
+  },
+  "firdaria": {
+   "preset": "abu_mashar",
+   "current": [
+    {
+     "level": 1,
+     "ruler": "Moon",
+     "sub_ruler": null,
+     "start": "2021-07-14",
+     "end": "2030-07-15"
+    },
+    {
+     "level": 2,
+     "ruler": "Moon",
+     "sub_ruler": "Sun",
+     "start": "2026-09-05",
+     "end": "2027-12-18"
+    }
+   ]
+  },
+  "zodiacal_releasing": {
+   "Fortune": {
+    "lot_sign": "Gemini",
+    "levels": [
+     {
+      "level": "L1",
+      "sign": "Cancer",
+      "ruler": "Moon",
+      "start": "2010-04-01",
+      "end": "2034-11-21",
+      "angular_to_lot": false,
+      "peak": false,
+      "loosing_of_bond": false
+     },
+     {
+      "level": "L2",
+      "sign": "Gemini",
+      "ruler": "Mercury",
+      "start": "2025-12-08",
+      "end": "2027-07-31",
+      "angular_to_lot": true,
+      "peak": false,
+      "loosing_of_bond": false
+     },
+     {
+      "level": "L3",
+      "sign": "Capricorn",
+      "ruler": "Saturn",
+      "start": "2026-10-01",
+      "end": "2026-12-08",
+      "angular_to_lot": false,
+      "peak": false,
+      "loosing_of_bond": false
+     },
+     {
+      "level": "L4",
+      "sign": "Capricorn",
+      "ruler": "Saturn",
+      "start": "2026-12-05",
+      "end": "2026-12-08",
+      "angular_to_lot": false,
+      "peak": false,
+      "loosing_of_bond": false
+     }
+    ]
+   },
+   "Spirit": {
+    "lot_sign": "Sagittarius",
+    "levels": [
+     {
+      "level": "L1",
+      "sign": "Capricorn",
+      "ruler": "Saturn",
+      "start": "2002-05-13",
+      "end": "2028-12-22",
+      "angular_to_lot": false,
+      "peak": false,
+      "loosing_of_bond": false
+     },
+     {
+      "level": "L2",
+      "sign": "Sagittarius",
+      "ruler": "Jupiter",
+      "start": "2026-11-03",
+      "end": "2027-10-29",
+      "angular_to_lot": true,
+      "peak": false,
+      "loosing_of_bond": false
+     },
+     {
+      "level": "L3",
+      "sign": "Capricorn",
+      "ruler": "Saturn",
+      "start": "2026-12-03",
+      "end": "2027-02-08",
+      "angular_to_lot": false,
+      "peak": false,
+      "loosing_of_bond": false
+     },
+     {
+      "level": "L4",
+      "sign": "Capricorn",
+      "ruler": "Saturn",
+      "start": "2026-12-03",
+      "end": "2026-12-08",
+      "angular_to_lot": false,
+      "peak": false,
+      "loosing_of_bond": false
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "horoskopos"
+version = "0.1.0"
+description = "Clean-room DE441/HEPH2 + ERFA astrology library, Vedic engine, traditional doctrine, relationships, and LLM reading guide"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "PolyForm-Noncommercial-1.0.0"
+authors = [{ name = "Rasa", email = "rasakhosrofar@gmail.com" }]
+dependencies = [
+    "numpy>=1.24",
+    "pyerfa>=2.0.1",
+    "tzdata>=2025.2",
+]
+
+[project.optional-dependencies]
+analysis = ["pandas>=2.0.0"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["*"]
+"horoskopos_core" = ["dist/*.heph", "dist/*.json"]
+"horoskopos_core.vedic" = ["LICENSE"]

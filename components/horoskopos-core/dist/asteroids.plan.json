@@ -1,0 +1,82 @@
+{
+ "ceres": [
+  "helio",
+  1024,
+  44
+ ],
+ "pallas": [
+  "helio",
+  1024,
+  44
+ ],
+ "juno": [
+  "helio",
+  1024,
+  45
+ ],
+ "vesta": [
+  "helio",
+  1024,
+  44
+ ],
+ "iris": [
+  "helio",
+  1024,
+  45
+ ],
+ "hygiea": [
+  "helio",
+  1024,
+  44
+ ],
+ "eunomia": [
+  "helio",
+  1024,
+  44
+ ],
+ "psyche": [
+  "helio",
+  1024,
+  44
+ ],
+ "euphrosyne": [
+  "helio",
+  1024,
+  44
+ ],
+ "europa": [
+  "helio",
+  1024,
+  44
+ ],
+ "cybele": [
+  "helio",
+  1024,
+  44
+ ],
+ "sylvia": [
+  "helio",
+  1024,
+  44
+ ],
+ "thisbe": [
+  "helio",
+  1024,
+  44
+ ],
+ "camilla": [
+  "helio",
+  1024,
+  44
+ ],
+ "davida": [
+  "helio",
+  1024,
+  44
+ ],
+ "interamnia": [
+  "helio",
+  1024,
+  44
+ ]
+}

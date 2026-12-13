@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" -e extras/horoskopos-studio
+
+      - name: Run root tests
+        run: pytest -q tests/
+
+      - name: Run horoskopos-core tests
+        env:
+          HEPH_DIST: src/horoskopos_core/dist
+        run: pytest -q components/horoskopos-core/tests/
+
+      - name: Run horoskopos-studio tests
+        run: pytest -q extras/horoskopos-studio/tests/
+
+  c-libheph:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install liblzma-dev
+        run: sudo apt-get update && sudo apt-get install -y liblzma-dev
+
+      - name: Build libheph and heph_query
+        run: make -C components/horoskopos-core/c
+
+      - name: Smoke-test heph_query
+        run: echo 2451545.0 | ./components/horoskopos-core/c/heph_query -d src/horoskopos_core/dist -b mars -c earth
+
+      - name: Build and run ASan/UBSan thread tests
+        run: |
+          make -C components/horoskopos-core/c san/test_threads
+          ./components/horoskopos-core/c/san/test_threads src/horoskopos_core/dist/*.heph
