@@ -11,12 +11,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 import math
 import threading
-import warnings
 
-import erfa
 import numpy as np
 
-from .. import apparent as _app
+from .. import apparent as _app, houses as _houses, lunar as _lunar, time as _time
 from ..ephem import Ephemeris
 from .constants import (
     NAKSHATRA_DEITIES,
@@ -82,107 +80,17 @@ class TimePoint:
 
 
 def delta_t_seconds(year: float) -> float:
-    """Approximate Delta-T = TT - UT1 in seconds (Espenak & Meeus, NASA).
-    Used outside the ERFA UTC leap-second table (pre-1961 and far future)."""
-    y = float(year)
-    if y < -500.0:
-        u = (y - 1820.0) / 100.0
-        return -20.0 + 32.0 * u * u
-    if y < 500.0:
-        u = y / 100.0
-        return (
-            10583.6
-            - 1014.41 * u
-            + 33.78311 * u**2
-            - 5.952053 * u**3
-            - 0.1798452 * u**4
-            + 0.022174192 * u**5
-            + 0.0090316521 * u**6
-        )
-    if y < 1600.0:
-        u = (y - 1000.0) / 100.0
-        return (
-            1574.2
-            - 556.01 * u
-            + 71.23472 * u**2
-            + 0.319781 * u**3
-            - 0.8503463 * u**4
-            - 0.005050998 * u**5
-            + 0.0083572073 * u**6
-        )
-    if y < 1700.0:
-        t = y - 1600.0
-        return 120.0 - 0.9808 * t - 0.01532 * t**2 + t**3 / 7129.0
-    if y < 1800.0:
-        t = y - 1700.0
-        return 8.83 + 0.1603 * t - 0.0059285 * t**2 + 0.00013336 * t**3 - t**4 / 1174000.0
-    if y < 1860.0:
-        t = y - 1800.0
-        return (
-            13.72
-            - 0.332447 * t
-            + 0.0068612 * t**2
-            + 0.0041116 * t**3
-            - 0.00037436 * t**4
-            + 0.0000121272 * t**5
-            - 0.0000001699 * t**6
-            + 0.000000000875 * t**7
-        )
-    if y < 1900.0:
-        t = y - 1860.0
-        return (
-            7.62
-            + 0.5737 * t
-            - 0.251754 * t**2
-            + 0.01680668 * t**3
-            - 0.0004473624 * t**4
-            + t**5 / 233174.0
-        )
-    if y < 1920.0:
-        t = y - 1900.0
-        return -2.79 + 1.494119 * t - 0.0598939 * t**2 + 0.0061966 * t**3 - 0.000197 * t**4
-    if y < 1941.0:
-        t = y - 1920.0
-        return 21.20 + 0.84493 * t - 0.076100 * t**2 + 0.0020936 * t**3
-    if y < 1961.0:
-        t = y - 1950.0
-        return 29.07 + 0.407 * t - t**2 / 233.0 + t**3 / 2547.0
-    if y < 1986.0:
-        t = y - 1975.0
-        return 45.45 + 1.067 * t - t**2 / 260.0 - t**3 / 718.0
-    if y < 2005.0:
-        t = y - 2000.0
-        return (
-            63.86
-            + 0.3345 * t
-            - 0.060374 * t**2
-            + 0.0017275 * t**3
-            + 0.000651814 * t**4
-            + 0.00002373599 * t**5
-        )
-    if y < 2050.0:
-        t = y - 2000.0
-        return 62.92 + 0.32217 * t + 0.005589 * t**2
-    if y < 2150.0:
-        return -20.0 + 32.0 * ((y - 1820.0) / 100.0) ** 2 - 0.5628 * (2150.0 - y)
-    u = (y - 1820.0) / 100.0
-    return -20.0 + 32.0 * u * u
+    """Approximate Delta-T = TT - UT1 in seconds (delegated to horoskopos_core.time)."""
+    jd_ut = 2451544.5 + (float(year) - 2000.0) * 365.2425
+    return float(_time.delta_t(jd_ut))
 
 
 def _utc_to_jd_ut(utc_dt: datetime) -> float:
-    d1, d2 = erfa.cal2jd(utc_dt.year, utc_dt.month, utc_dt.day)
-    dayfrac = (
-        utc_dt.hour * 3600.0
-        + utc_dt.minute * 60.0
-        + utc_dt.second
-        + utc_dt.microsecond / 1e6
-    ) / 86400.0
-    return float(d1 + d2 + dayfrac)
+    return float(_time.datetime_to_jd_ut(utc_dt.replace(tzinfo=None)))
 
 
 def _jd_ut_to_utc_datetime(jd_ut: float) -> datetime:
-    iy, im, id_, fd = erfa.jd2cal(DJM0, float(jd_ut) - DJM0)
-    return datetime(int(iy), int(im), int(id_)) + timedelta(days=float(fd))
+    return _time.jd_ut_to_datetime(jd_ut).replace(tzinfo=None)
 
 
 def _normalize_local_and_offset(
@@ -209,29 +117,10 @@ def time_from_utc(utc_dt: datetime, *, delta_t: float | None = None) -> TimePoin
     utc_naive = utc_dt.replace(tzinfo=None)
     jd_ut = _utc_to_jd_ut(utc_naive)
     if delta_t is not None:
-        return TimePoint(utc=utc_naive, tt=jd_ut + float(delta_t) / 86400.0, ut1=jd_ut)
-    if 1961 <= utc_naive.year <= 2035:
-        try:
-            sec = utc_naive.second + utc_naive.microsecond / 1e6
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", erfa.ErfaWarning)
-                u1, u2 = erfa.dtf2d(
-                    "UTC",
-                    utc_naive.year,
-                    utc_naive.month,
-                    utc_naive.day,
-                    utc_naive.hour,
-                    utc_naive.minute,
-                    sec,
-                )
-                tai1, tai2 = erfa.utctai(u1, u2)
-                t1, t2 = erfa.taitt(tai1, tai2)
-            return TimePoint(utc=utc_naive, tt=float(t1 + t2), ut1=jd_ut)
-        except erfa.ErfaError:
-            pass
-    year_f = utc_naive.year + (utc_naive.month - 0.5) / 12.0
-    dt = delta_t_seconds(year_f)
-    return TimePoint(utc=utc_naive, tt=jd_ut + dt / 86400.0, ut1=jd_ut)
+        tt = jd_ut + float(delta_t) / 86400.0
+    else:
+        tt = float(_time.ut_to_tt(jd_ut))
+    return TimePoint(utc=utc_naive, tt=tt, ut1=jd_ut)
 
 
 def time_from_datetime(
@@ -274,10 +163,8 @@ def tropical_to_sidereal(tropical_lon: float, ayanamsa: float) -> float:
 
 
 def calculate_obliquity(t: TimePoint | float) -> float:
-    """Mean obliquity of the ecliptic using the IAU 1980 formula (degrees)."""
-    T = (_as_tt(t) - 2451545.0) / 36525.0
-    eps_arcsec = 84381.448 - 46.8150 * T - 0.00059 * T**2 + 0.001813 * T**3
-    return eps_arcsec / 3600.0
+    """Mean obliquity of the ecliptic using the IAU 2006 model (degrees)."""
+    return float(np.degrees(_time.obliquity_rad(_as_tt(t), precession="iau2006", true=False)))
 
 
 def calculate_true_obliquity(
@@ -291,50 +178,18 @@ def calculate_true_obliquity(
     return float(np.degrees(eps[0]))
 
 
-_GL_NODES, _GL_WEIGHTS = np.polynomial.legendre.leggauss(32)
-
-
-def _vondrak_cio_locator(tt: np.ndarray) -> np.ndarray:
-    """Long-term CIO locator s (radians) integrated directly along Vondrak's
-    equator pole trajectory: ds/dt = -(X dY/dt - Y dX/dt) / (1 + Z).
-    Avoids IAU 2006's T^5 polynomial divergence over multi-millennia spans."""
-    epj_end = erfa.epj(DJM0, tt - DJM0)
-    out = np.empty(tt.shape, dtype=float)
-    h_yr = 0.01  # 3.65-day centred finite difference for smooth secular pole
-    for idx, ep1 in enumerate(epj_end):
-        half = 0.5 * (ep1 - 2000.0)
-        if abs(half) < 1e-12:
-            out[idx] = 0.0
-            continue
-        mid = 0.5 * (ep1 + 2000.0)
-        u = mid + half * _GL_NODES
-        p = erfa.ltpequ(u)
-        dp = (erfa.ltpequ(u + h_yr) - erfa.ltpequ(u - h_yr)) / (2.0 * h_yr)
-        integrand = -(p[:, 0] * dp[:, 1] - p[:, 1] * dp[:, 0]) / (1.0 + p[:, 2])
-        out[idx] = float(half * np.dot(_GL_WEIGHTS, integrand))
-    return out
-
-
 def _gast_rad(
     tt: np.ndarray,
     ut1: np.ndarray,
     precession: str = "vondrak",
     nutation: str = "2000a",
 ) -> np.ndarray:
-    """Greenwich Apparent Sidereal Time (radians) consistent with `npb_matrix`.
-    Uses IAU 2006 `erfa.gst06` within +-2000 years of J2000 and switches to
-    Vondrak pole-integrated CIO locator `s` + `erfa.era00`/`erfa.eors` on
-    multi-millennia dates so long-term DE441 epochs never suffer T^5 blowup."""
-    tt = np.atleast_1d(np.asarray(tt, dtype=float))
-    ut1 = np.atleast_1d(np.asarray(ut1, dtype=float))
-    R, _ = _app.npb_matrix(tt, precession=precession, nutation=nutation)
-    if precession != "iau2006" and np.any(np.abs(tt - 2451545.0) > 20.0 * 36525.0):
-        s = _vondrak_cio_locator(tt)
-        era = np.asarray(erfa.era00(DJM0, ut1 - DJM0), dtype=float)
-        eo = np.asarray(erfa.eors(R, s), dtype=float)
-        return (era - eo) % (2.0 * np.pi)
-    return np.asarray(
-        erfa.gst06(DJM0, ut1 - DJM0, DJM0, tt - DJM0, R), dtype=float
+    """Greenwich Apparent Sidereal Time (radians) consistent with `npb_matrix`."""
+    return np.atleast_1d(
+        np.asarray(
+            _time.gast_rad(tt, ut1, precession=precession, nutation=nutation),
+            dtype=float,
+        )
     )
 
 
@@ -348,17 +203,17 @@ def calculate_ascendant(
     nutation: str = "2000a",
 ) -> float:
     """Calculate the eastern horizon's intersection with the true ecliptic of date."""
-    gast = float(_gast_rad(t.tt, t.ut1, precession=precession, nutation=nutation)[0])
-    lst_rad = gast + math.radians(longitude)
-    obl_rad = math.radians(
-        calculate_true_obliquity(t, precession=precession, nutation=nutation)
+    return float(
+        _houses.angles(
+            t.tt,
+            t.ut1,
+            latitude,
+            longitude,
+            precession=precession,
+            nutation=nutation,
+            ayanamsa=ayanamsa,
+        )["ASC"]
     )
-    lat_rad = math.radians(latitude)
-
-    y = -math.cos(lst_rad)
-    x = math.sin(lst_rad) * math.cos(obl_rad) + math.tan(lat_rad) * math.sin(obl_rad)
-    asc_tropical = (math.degrees(math.atan2(y, x)) + 180.0) % 360.0
-    return tropical_to_sidereal(asc_tropical, ayanamsa)
 
 
 def calculate_mean_node_longitude(
@@ -366,16 +221,8 @@ def calculate_mean_node_longitude(
     *,
     nutation: str = "2000a",
 ) -> float:
-    """Approximate mean ascending lunar node in the true equinox of date (degrees)."""
-    tt = _as_tt(t)
-    T = (tt - 2451545.0) / 36525.0
-    if nutation == "2000a":
-        dpsi, _ = erfa.nut06a(DJM0, tt - DJM0)
-    elif nutation == "2000b":
-        dpsi, _ = erfa.nut00b(DJM0, tt - DJM0)
-    else:
-        raise ValueError(f"nutation must be '2000a' or '2000b', not {nutation!r}")
-    return (125.04452 - 1934.136261 * T + math.degrees(float(dpsi))) % 360.0
+    """Mean ascending lunar node in the true equinox of date (degrees)."""
+    return float(_lunar.mean_node(_as_tt(t), nutation=nutation).lon)
 
 
 def get_planet_velocity(

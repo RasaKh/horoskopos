@@ -41,15 +41,15 @@ POSITION_MODES = ("apparent", "astrometric", "true")
 OMEGA_EARTH_RAD_S = 7.292115146706979e-5
 OMEGA_EARTH_RAD_DAY = OMEGA_EARTH_RAD_S * 86400.0
 
-# Hipparcos (1997) astrometry for Spica (Alpha Virginis, HIP 65474) at J1991.25.
+# SIMBAD / Hipparcos (van Leeuwen 2007) ICRS J2000.0 astrometry for Spica (Alpha Virginis, HIP 65474).
 # Used by True Chitra Paksha ayanamsa (Spica anchored at 180 deg sidereal).
 SPICA_HIP65474 = {
-    "ra_deg": 201.29824736,
-    "dec_deg": -11.16131949,
-    "pm_ra_mas_yr": -42.50,      # mu_alpha * cos(delta)
-    "pm_dec_mas_yr": -31.73,
-    "parallax_mas": 12.44,
-    "epoch_jd": 2448349.0625,    # J1991.25
+    "ra_deg": 201.2982473616,
+    "dec_deg": -11.1613194851,
+    "pm_ra_mas_yr": -42.350,      # mu_alpha * cos(delta)
+    "pm_dec_mas_yr": -30.670,
+    "parallax_mas": 13.0600,
+    "epoch_jd": 2451545.0,       # J2000.0
 }
 _MAS_TO_RAD = np.pi / (180.0 * 3600.0 * 1000.0)
 
@@ -202,22 +202,18 @@ def spica_ayanamsa(
 ):
     """True Chitra Paksha ayanamsa (degrees): anchors apparent Spica (HIP 65474)
     at 180 deg in the true ecliptic/equinox of date."""
-    pos = apparent_star(
-        eph,
-        SPICA_HIP65474["ra_deg"],
-        SPICA_HIP65474["dec_deg"],
+    from . import ayanamsa as _ayanamsa
+
+    return _ayanamsa.ayanamsa_deg(
+        "TRUE_CITRA",
         tt,
-        pm_ra_mas_yr=SPICA_HIP65474["pm_ra_mas_yr"],
-        pm_dec_mas_yr=SPICA_HIP65474["pm_dec_mas_yr"],
-        parallax_mas=SPICA_HIP65474["parallax_mas"],
-        epoch_jd=SPICA_HIP65474["epoch_jd"],
+        eph=eph,
         precession=precession,
         nutation=nutation,
         deflection=deflection,
         aberration=aberration,
         _anchors=_anchors,
     )
-    return (pos.lon - 180.0) % 360.0
 
 
 def _resolve_ayanamsa(eph, ayanamsa, tt, precession, nutation, deflection, aberration, _anchors):
@@ -458,7 +454,15 @@ def longitude_speed(eph, body, tt, h=0.005, **kw):
         elif perspective == "barycentric":
             E0 = np.zeros((3, tdb0.size), dtype=float)
             tau0 = _light_time(eph, body, tdb0, E0)
-    a = apparent(eph, body, tt - h, _anchors=(tdb0, tau0), **kw).lon
-    b = apparent(eph, body, tt + h, _anchors=(tdb0, tau0), **kw).lon
+    ut1 = kw.pop("ut1", None)
+    if ut1 is not None:
+        ut1_arr = np.broadcast_to(np.atleast_1d(np.asarray(ut1, float)), tt.shape)
+        if not np.isfinite(ut1_arr).all():
+            raise ValueError("ut1 must be finite")
+        ut1_lo, ut1_hi = ut1_arr - h, ut1_arr + h
+    else:
+        ut1_lo = ut1_hi = None
+    a = apparent(eph, body, tt - h, _anchors=(tdb0, tau0), ut1=ut1_lo, **kw).lon
+    b = apparent(eph, body, tt + h, _anchors=(tdb0, tau0), ut1=ut1_hi, **kw).lon
     out = ((b - a + 180) % 360 - 180) / (2 * h)
     return out[0] if scalar else out

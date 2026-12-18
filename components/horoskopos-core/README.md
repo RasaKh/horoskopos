@@ -42,8 +42,6 @@ with Ephemeris("dist/") as eph:
     data/de441/        JPL's DE441 header, comments and test points
     dist/              .heph files
 
-Still to come: ΔT (UT→TT), lunar nodes and Lilith, fixed stars, house systems and further ayanamsas.
-
 ## License
 
 Original `horoskopos-core` code is licensed under **PolyForm Noncommercial 1.0.0** (see `../../LICENSE`); commercial licenses are available from the author. Third-party MIT-licensed components are listed in `../../THIRD_PARTY_NOTICES.md`: `horoskopos_core.vedic` (derived from `northtara/jyotishganit`, MIT License, Copyright (c) 2024 NorthTara Research; license in `horoskopos_core/vedic/LICENSE`) and `c/third_party/jsmn.h` (MIT License, Copyright (c) 2010 Serge Zaitsev). Ephemeris data: JPL DE441 and sb441-n16 (public domain); centaur orbits are our own integration.

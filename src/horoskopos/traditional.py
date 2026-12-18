@@ -19,6 +19,11 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from functools import cached_property
+import math
+
+from horoskopos_core import ayanamsa as _ayanamsa, time as _time
+
+from horoskopos._core import ephemeris
 
 SIGNS = ("Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
          "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces")
@@ -142,13 +147,41 @@ class Traditional:
         return TRAD + (OUTER if outer else ())
 
     # ------------------------------------------------------------ sect
+    def _eq_above_horizon(self, ra_deg: float, dec_deg: float) -> bool:
+        lst = float(_time.lst_rad(self.s.jd_tt, self.s.jd_ut, self.s.lon, precession=self.s.settings.precession))
+        phi = math.radians(self.s.lat)
+        ra = math.radians(ra_deg)
+        dec = math.radians(dec_deg)
+        sin_alt = math.sin(phi) * math.sin(dec) + math.cos(phi) * math.cos(dec) * math.cos(lst - ra)
+        return sin_alt > 0.0
+
     @cached_property
     def is_day(self) -> bool:
-        # Sun above the horizon: ecliptic arc DSC -> MC -> ASC
-        return (self._pos["Sun"].lon - self.asc) % 360 > 180
+        sun = self._pos["Sun"]
+        return self._eq_above_horizon(sun.ra, sun.dec)
 
-    def above_horizon(self, lon: float) -> bool:
-        return (lon - self.asc) % 360 > 180
+    def above_horizon(self, lon: float | str) -> bool:
+        if isinstance(lon, str) and lon in self._pos:
+            pos = self._pos[lon]
+            return self._eq_above_horizon(pos.ra, pos.dec)
+        lam_deg = float(lon)
+        if self.s.settings.zodiac == "sidereal":
+            lam_deg += float(
+                _ayanamsa.ayanamsa_deg(
+                    self.s.settings.ayanamsa,
+                    self.s.jd_tt,
+                    eph=ephemeris(),
+                    precession=self.s.settings.precession,
+                )
+            )
+        eps = float(_time.obliquity_rad(self.s.jd_tt, precession=self.s.settings.precession, true=True))
+        lst = float(_time.lst_rad(self.s.jd_tt, self.s.jd_ut, self.s.lon, precession=self.s.settings.precession))
+        phi = math.radians(self.s.lat)
+        lam = math.radians(lam_deg)
+        sin_alt = math.sin(phi) * math.sin(eps) * math.sin(lam) + math.cos(phi) * (
+            math.cos(lst) * math.cos(lam) + math.sin(lst) * math.cos(eps) * math.sin(lam)
+        )
+        return sin_alt > 0.0
 
     def sect(self) -> dict:
         day = self.is_day
@@ -169,7 +202,7 @@ class Traditional:
             else:
                 diurnal = p in DIURNAL
             lon = self.lon(p)
-            above = self.above_horizon(lon)
+            above = self._eq_above_horizon(self._pos[p].ra, self._pos[p].dec)
             # halb: diurnal planets above by day / below by night; nocturnal the reverse
             halb = (above == day) if diurnal else (above != day)
             masc_sign = sign_of(lon) % 2 == 0
@@ -198,7 +231,6 @@ class Traditional:
             d, n, part = TRIPLICITY[sg % 4]
             if triplicity == "lilly":
                 if sg % 4 == 3:
-                    d, n = "Venus", "Mars"
                     if p == "Mars":
                         hits.append("triplicity")
                 elif p == (d if day else n):
@@ -223,7 +255,13 @@ class Traditional:
                       "debilities": debil, "peregrine": peregrine, "lilly_score": score,
                       "domicile_lord": DOMICILE[sg], "exaltation_lord": next(
                           (k for k, v in EXALTATION.items() if v[0] == sg), None),
-                      "triplicity_lords": dict(zip(("day", "night", "participating"), TRIPLICITY[sg % 4])),
+                      "triplicity_lords": (
+                          {"day": "Mars", "night": "Mars", "participating": None}
+                          if sg % 4 == 3
+                          else {"day": d, "night": n, "participating": None}
+                      )
+                      if triplicity == "lilly"
+                      else dict(zip(("day", "night", "participating"), TRIPLICITY[sg % 4])),
                       "bound_lord": bound_lord(lon), "face_lord": face_lord(lon),
                       "exaltation_degree_distance": round(abs(deg - ex[1]), 2) if ex[0] == sg else None}
         return out
@@ -258,10 +296,25 @@ class Traditional:
         if a not in self._pos or b not in self._pos:
             return None
         la, lb, va, vb = self.lon(a), self.lon(b), self.speed(a), self.speed(b)
-        dt = 0.01
-        now = abs(sep(la, lb) - angle)
-        later = abs(sep(la + va * dt, lb + vb * dt) - angle)
-        return later < now
+        v_rel = va - vb
+        if v_rel == 0.0:
+            return False
+        diff = (la - lb) % 360.0
+        if angle == 0.0:
+            if abs(diff - 180.0) < 1e-12:
+                return True
+            err = ((diff + 180.0) % 360.0) - 180.0
+            return (err * v_rel) < 0.0
+        if angle == 180.0:
+            if diff == 0.0:
+                return True
+            err = diff - 180.0
+            return (err * v_rel) < 0.0
+        if diff == 0.0 or diff == 180.0:
+            return True
+        target = angle if diff < 180.0 else (360.0 - angle)
+        err = diff - target
+        return (err * v_rel) < 0.0
 
     def _overcomer(self, a: str, b: str) -> str | None:
         d = (sign_of(self.lon(a)) - sign_of(self.lon(b))) % 12
@@ -471,6 +524,7 @@ class Traditional:
         return {"chains": chains, "final_dispositors": sorted(finals), "mutual_loops": [list(x) for x in loops]}
 
     def placements(self) -> dict:
+        obl_deg = math.degrees(float(_time.obliquity_rad(self.s.jd_tt, precession=self.s.settings.precession, true=True)))
         out = {}
         for p in self.planets() + ("North Node", "South Node"):
             lon = self.lon(p)
@@ -484,7 +538,7 @@ class Traditional:
                       "retrograde": self._pos[p].retrograde if p in self._pos else False,
                       "speed": round(self._pos[p].speed, 4) if p in self._pos else None,
                       "declination": round(self._pos[p].dec, 2) if p in self._pos else None,
-                      "out_of_bounds": abs(self._pos[p].dec) > 23.44 if p in self._pos else False}
+                      "out_of_bounds": abs(self._pos[p].dec) > obl_deg if p in self._pos else False}
         return out
 
 

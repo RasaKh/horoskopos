@@ -80,8 +80,32 @@ def format_dms(lon: float) -> str:
 
 
 def _fmt_pos(lon: float) -> str:
-    d = float(lon) % 30.0
-    return f"{int(d)}°{int(round((d % 1.0) * 60.0)) % 60:02d}' {SIGNS[sign_of(lon)]}"
+    total_min = int(round((float(lon) % 360.0) * 60.0)) % (360 * 60)
+    total_deg, minute = divmod(total_min, 60)
+    sign_idx, deg = divmod(total_deg, 30)
+    return f"{deg}°{minute:02d}' {SIGNS[sign_idx]}"
+
+
+def _is_applying(la: float, va: float, lb: float, angle: float, vb: float = 0.0) -> bool:
+    v_rel = va - vb
+    if v_rel == 0.0:
+        return False
+    diff = (la - lb) % 360.0
+    if angle == 0.0:
+        if abs(diff - 180.0) < 1e-12:
+            return True
+        err = ((diff + 180.0) % 360.0) - 180.0
+        return (err * v_rel) < 0.0
+    if angle == 180.0:
+        if diff == 0.0:
+            return True
+        err = diff - 180.0
+        return (err * v_rel) < 0.0
+    if diff == 0.0 or diff == 180.0:
+        return True
+    target = angle if diff < 180.0 else (360.0 - angle)
+    err = diff - target
+    return (err * v_rel) < 0.0
 
 
 def _normalize_dt(value: datetime | str | None, default_tz: Any) -> datetime:
@@ -165,7 +189,6 @@ def transit_snapshot(
     natal_targets["MC"] = n_angles["MC"]
 
     aspects: list[dict[str, Any]] = []
-    dt_step = 0.01
     for t_name in aspect_transit_names:
         t_obj = t_pos[t_name]
         lon_t = t_obj.lon
@@ -176,7 +199,6 @@ def transit_snapshot(
             for aspect_name, angle in _ASPECT_ANGLES:
                 orb = abs(dist - angle)
                 if orb <= max_orb:
-                    later = abs(sep(lon_t + spd_t * dt_step, lon_n) - angle)
                     aspects.append(
                         {
                             "transit": t_name,
@@ -184,7 +206,7 @@ def transit_snapshot(
                             "aspect": aspect_name,
                             "angle": angle,
                             "orb": round(orb, 2),
-                            "applying": bool(later < orb),
+                            "applying": _is_applying(lon_t, spd_t, lon_n, float(angle)),
                             "transit_lon": round(lon_t, 4),
                             "natal_lon": round(lon_n, 4),
                         }

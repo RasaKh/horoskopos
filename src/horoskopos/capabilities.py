@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Feature registry: every native MIT capability across ``horoskopos`` and ``horoskopos_core``.
+"""Feature registry: every native capability across ``horoskopos`` and ``horoskopos_core``.
 
 Entry points are ``"module:attribute"`` (either relative to ``horoskopos`` or a
 ``horoskopos_core...`` module path). ``tests/test_horoskopos.py`` resolves every

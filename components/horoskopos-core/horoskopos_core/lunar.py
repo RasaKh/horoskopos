@@ -13,7 +13,6 @@ from .time import J2000, obliquity_rad
 GMB_DE441_AU3_DAY2 = 0.899701139294734660e-9
 _AU_KM = 149597870.7
 _DAYS_PER_CENTURY = 36525.0
-_MAS_TO_RAD = np.pi / (180.0 * 3600.0 * 1000.0)
 
 # Chapront & Chapront-Touze ELP2000-82 / Simon et al. (1994) mean lunar elements
 _MEAN_LUNAR_A_KM = 384747.9806743185
@@ -26,16 +25,6 @@ _MEAN_APOGEE_DIST_AU = (_MEAN_LUNAR_A_KM * (1.0 + _MEAN_LUNAR_E)) / _AU_KM
 # Simon et al. (1994) / IERS Conventions 2010 / ERFA polynomial coefficients [arcsec]
 _NODE_POLY_ARCSEC = (450160.398036, -6962890.5431, 7.4722, 0.007702, -0.00005939)
 _PERIGEE_POLY_ARCSEC = (300071.675232, 14648449.0869, -37.1582, -0.044970, 0.00018948)
-
-# SIMBAD / van Leeuwen (2007) ICRS J2000.0 astrometry for Spica (alpha Vir, HIP 65474)
-_SPICA_J2000 = {
-    "ra_deg": 201.2982473616,
-    "dec_deg": -11.1613194851,
-    "pm_ra_mas_yr": -42.350,
-    "pm_dec_mas_yr": -30.670,
-    "parallax_mas": 13.0600,
-    "epoch_jd": 2451545.0,
-}
 
 
 @dataclass
@@ -86,52 +75,6 @@ def _format_point(
     return LunarPoint(lon, lat, dist, speed, ra, dec)
 
 
-def _spica_ayanamsa_deg(
-    eph,
-    tt_arr: np.ndarray,
-    precession: str,
-    nutation: str,
-) -> np.ndarray:
-    """Compute True Chitra Paksha ayanamsa (Spica apparent lon - 180 deg)."""
-    tdb = tt_to_tdb(tt_arr)
-    c = eph.clight * 86400.0
-    au = eph.au
-    e_pos, e_vel = eph.state("earth", tdb)
-    s_pos = eph.position("sun", tdb)
-
-    ra0 = np.radians(_SPICA_J2000["ra_deg"])
-    dec0 = np.radians(_SPICA_J2000["dec_deg"])
-    ca, sa = np.cos(ra0), np.sin(ra0)
-    cd, sd = np.cos(dec0), np.sin(dec0)
-    p0 = np.array([cd * ca, cd * sa, sd], dtype=float)[:, None]
-    e_ra = np.array([-sa, ca, 0.0], dtype=float)[:, None]
-    e_dec = np.array([-sd * ca, -sd * sa, cd], dtype=float)[:, None]
-
-    dt_yr = (tdb - _SPICA_J2000["epoch_jd"]) / 365.25
-    pm_vec = (
-        (_SPICA_J2000["pm_ra_mas_yr"] * _MAS_TO_RAD) * e_ra
-        + (_SPICA_J2000["pm_dec_mas_yr"] * _MAS_TO_RAD) * e_dec
-    )
-    p = p0 + pm_vec * dt_yr[None, :] - (_SPICA_J2000["parallax_mas"] * _MAS_TO_RAD) * (e_pos / au)
-    u = p / np.linalg.norm(p, axis=0)
-
-    e_vec = e_pos - s_pos
-    em = np.linalg.norm(e_vec, axis=0) / au
-    u = erfa.ld(1.0, u.T, u.T, (e_vec / (em * au)).T, em, 1e-6 / np.maximum(em * em, 1.0)).T
-
-    v_c = e_vel / c
-    bm1 = np.sqrt(1.0 - (v_c * v_c).sum(0))
-    u = erfa.ab(u.T, v_c.T, em, bm1).T
-
-    r_npb, eps = npb_matrix(tt_arr, precession=precession, nutation=nutation)
-    w = np.einsum("nij,jn->in", r_npb, u)
-    ce, se = np.cos(eps), np.sin(eps)
-    x = w[0]
-    y = ce * w[1] + se * w[2]
-    lon = np.degrees(np.arctan2(y, x)) % 360.0
-    return (lon - 180.0) % 360.0
-
-
 def _resolve_ayanamsa_deg(
     ayanamsa,
     tt_arr: np.ndarray,
@@ -142,26 +85,17 @@ def _resolve_ayanamsa_deg(
     if ayanamsa is None:
         return None
     if isinstance(ayanamsa, str):
-        try:
-            from . import ayanamsa as ayan_mod
-        except ImportError:
-            ayan_mod = None
-        if ayan_mod is not None and hasattr(ayan_mod, "ayanamsa_deg"):
-            return np.broadcast_to(
-                np.asarray(
-                    ayan_mod.ayanamsa_deg(
-                        ayanamsa, tt_arr, eph=eph, precession=precession, nutation=nutation
-                    ),
-                    dtype=float,
+        from . import ayanamsa as ayan_mod
+
+        return np.broadcast_to(
+            np.asarray(
+                ayan_mod.ayanamsa_deg(
+                    ayanamsa, tt_arr, eph=eph, precession=precession, nutation=nutation
                 ),
-                tt_arr.shape,
-            )
-        key = ayanamsa.lower()
-        if key in ("spica", "true_chitra"):
-            if eph is None:
-                raise ValueError("eph is required when ayanamsa is 'spica' or 'true_chitra'")
-            return _spica_ayanamsa_deg(eph, tt_arr, precession, nutation)
-        raise ValueError(f"unsupported ayanamsa {ayanamsa!r}")
+                dtype=float,
+            ),
+            tt_arr.shape,
+        )
     deg = np.broadcast_to(np.asarray(ayanamsa, dtype=float), tt_arr.shape)
     if not np.isfinite(deg).all():
         raise ValueError("ayanamsa must be finite")

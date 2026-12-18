@@ -33,7 +33,13 @@ _PRESET_CITIES: list[dict[str, Any]] = [
 
 
 def _safe_json_embed(data: Any) -> str:
-    return json.dumps(data, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
+    return (
+        json.dumps(data, ensure_ascii=False, allow_nan=False)
+        .replace("</", "<\\/")
+        .replace("<!--", "<\\!--")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
 
 
 def _theme_css_vars(theme_dict: dict[str, Any]) -> str:

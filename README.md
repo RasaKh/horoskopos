@@ -68,7 +68,7 @@ All calculations were cross-validated against Swiss Ephemeris before removing th
 | `src/horoskopos/lunations.py` | New/full moons against the natal chart, house axes, eclipse flags, lunation charts, time-lord links, progressed lunation |
 | `src/horoskopos/forecast.py` | Profections, firdaria, releasing, transits, stations, ingresses, eclipses, returns, progressions, solar arc → ranked timeline |
 | `src/horoskopos_core/` | `HEPH2` reader, ERFA apparent-position pipeline, time scales, lunar nodes/apogees, 26 house systems, 43 Hipparcos stars, Besselian eclipses, 23 ayanamsas, and `horoskopos_core.vedic`; `dist/` ships the 15 default `.heph` files (+ 3 `.plan.json`) |
-| `components/horoskopos-core/` | Standalone canonical core (`v0.3.0`): C reader (`libheph`), tests, build tools, format docs, and the 60-file multi-millennia `.heph` tileset in `dist/` (+ 3 `.plan.json`) |
+| `components/horoskopos-core/` | Standalone canonical core (`v0.4.0`): C reader (`libheph`), tests, build tools, format docs, and the 60-file multi-millennia `.heph` tileset in `dist/` (+ 3 `.plan.json`) |
 | `extras/horoskopos-studio/` | Optional SVG/HTML visual chart studio and local web server |
 
 Standard wheels ship the 15-file ephemeris in `src/horoskopos_core/dist/` to keep package size small. The extended 60-file multi-millennia `.heph` tileset in `components/horoskopos-core/dist/` can be packed or fetched with `tools/tiles_release.py` (resolved via `HOROSKOPOS_HEPH_PATH` or `~/.cache/horoskopos/dist`).
@@ -108,7 +108,7 @@ vchart = vedic.calculate_birth_chart(eph, datetime(1990, 7, 15, 7, 30, tzinfo=ti
 ```bash
 pip install -e '.[dev]'
 pytest -q                                    # runs tests/
-pytest -q components/horoskopos-core/tests/  # tests the core package
+HEPH_DIST=src/horoskopos_core/dist pytest -q components/horoskopos-core/tests/
 ```
 
 ## License

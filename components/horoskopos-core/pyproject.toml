@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "horoskopos-core"
-version = "0.0.1"
-description = "Permissively licensed astronomy core for horoskopos: compressed JPL DE441 ephemeris and built-in Vedic astrology"
+version = "0.4.0"
+description = "Clean-room astronomy core for horoskopos: compressed JPL DE441 ephemeris and built-in Vedic astrology"
 readme = "README.md"
 license = "PolyForm-Noncommercial-1.0.0"
 authors = [{name = "Rasa", email = "rasakhosrofar@gmail.com"}]

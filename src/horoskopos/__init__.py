@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""horoskopos - 100% MIT clean-room DE441/HEPH2 + ERFA astrology library.
+"""horoskopos - clean-room DE441/HEPH2 + ERFA astrology library.
 
 Quick start::
 
@@ -7,7 +7,7 @@ Quick start::
     s = Subject(1990, 7, 15, 10, 30, lat=41.0082, lon=28.9784, tz="Europe/Istanbul")
     s.positions()          # planetary, lunar node, Lilith, asteroid & centaur positions
     s.houses()             # 26 house systems + planet-on-first
-    capabilities()         # every native MIT capability across horoskopos and horoskopos_core
+    capabilities()         # every native capability across horoskopos and horoskopos_core
 """
 
 from horoskopos.capabilities import CAPABILITIES, Capability, capabilities

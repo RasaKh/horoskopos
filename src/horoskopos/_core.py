@@ -11,6 +11,7 @@ from horoskopos_core import Ephemeris
 
 _LOCK = threading.Lock()
 _EPH: Ephemeris | None = None
+_OWNED: bool = False
 
 
 def _resolve_dist_path() -> Path:
@@ -36,28 +37,33 @@ def _resolve_dist_path() -> Path:
 
 def ephemeris() -> Ephemeris:
     """Return the process-wide cached Ephemeris instance, loading it lazily."""
-    global _EPH
+    global _EPH, _OWNED
     eph = _EPH
     if eph is not None:
         return eph
     with _LOCK:
         if _EPH is None:
             _EPH = Ephemeris(_resolve_dist_path())
+            _OWNED = True
         return _EPH
 
 
 def set_ephemeris(eph: Ephemeris) -> None:
     """Override the cached Ephemeris instance (intended for testing)."""
-    global _EPH
+    global _EPH, _OWNED
     with _LOCK:
         _EPH = eph
+        _OWNED = False
 
 
 def clear_ephemeris() -> None:
     """Clear the cached Ephemeris instance so the next call reloads it."""
-    global _EPH
+    global _EPH, _OWNED
     with _LOCK:
+        if _EPH is not None and _OWNED:
+            _EPH.close()
         _EPH = None
+        _OWNED = False
 
 
 __all__ = ["ephemeris", "set_ephemeris", "clear_ephemeris"]

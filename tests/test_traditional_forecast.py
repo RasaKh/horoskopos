@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Traditional doctrine, fact sheet, forecast, and lunations (100% MIT)."""
+"""Clean-room non-AGPL verification suite for traditional doctrine, fact sheet, forecast, and lunations."""
 
 import warnings
 

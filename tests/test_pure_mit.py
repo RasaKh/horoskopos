@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Pure-MIT verification suite: all core features run without swisseph or _vendor."""
+"""Clean-room non-AGPL verification suite: all core features run without swisseph or _vendor."""
 
 from __future__ import annotations
 

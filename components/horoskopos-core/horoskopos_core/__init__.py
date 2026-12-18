@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""horoskopos-core: permissively licensed astronomy core for horoskopos."""
+"""horoskopos-core: clean-room astronomy core for horoskopos."""
 from __future__ import annotations
 
 import importlib
@@ -15,7 +15,7 @@ __all__ = [
     "OutOfRange",
     *_LAZY_MODULES,
 ]
-__version__ = "0.0.1"
+__version__ = "0.4.0"
 
 
 def __getattr__(name: str):

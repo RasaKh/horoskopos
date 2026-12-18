@@ -43,8 +43,10 @@ FIXED_STARS = ("Aldebaran", "Regulus", "Antares", "Fomalhaut", "Algol", "Alcyone
 
 
 def _fmt(lon: float) -> str:
-    d = lon % 30
-    return f"{int(d)}°{int(round((d % 1) * 60)) % 60:02d}' {SIGNS[sign_of(lon)]}"
+    total_min = int(round((float(lon) % 360.0) * 60.0)) % (360 * 60)
+    total_deg, minute = divmod(total_min, 60)
+    sign_idx, deg = divmod(total_deg, 30)
+    return f"{deg}°{minute:02d}' {SIGNS[sign_idx]}"
 
 
 # ---------------------------------------------------------------- sensitivity
@@ -154,30 +156,38 @@ def star_contacts(s: Subject, orb: float = 1.0) -> list[dict]:
     return sorted(out, key=lambda x: x["orb"])
 
 
+def _safe_replace_year(d: dt.datetime, year: int) -> dt.datetime:
+    try:
+        return d.replace(year=year)
+    except ValueError:
+        return d.replace(year=year, day=28)
+
+
 # ---------------------------------------------------------------- time lords
 def time_lords(s: Subject, when: dt.datetime) -> dict:
     """Profection (year + month), firdaria (all levels), zodiacal releasing from
     Fortune and Spirit (L1-L4) at ``when``."""
     t = Traditional(s)
-    out: dict = {"as_of": when.isoformat()}
-    # profection: whole-sign, from ASC, one sign per year
     bday = s.local
-    age = when.year - bday.year - ((when.month, when.day) < (bday.month, bday.day))
+    w_local = when.replace(tzinfo=bday.tzinfo) if when.tzinfo is None else when.astimezone(bday.tzinfo)
+    w_utc = w_local.astimezone(dt.timezone.utc)
+    out: dict = {"as_of": w_local.isoformat()}
+    # profection: whole-sign, from ASC, one sign per year
+    age = w_local.year - bday.year - ((w_local.month, w_local.day) < (bday.month, bday.day))
     asc_sign = sign_of(t.asc)
     sg = (asc_sign + age) % 12
-    last_bd = bday.replace(year=bday.year + age)
-    months = int(((when - last_bd).days) // 30.4375)
+    last_bd = _safe_replace_year(bday, bday.year + age)
+    next_bd = _safe_replace_year(bday, bday.year + age + 1)
+    months = int((w_local - last_bd).days // 30.4375)
     msg = (sg + months) % 12
     out["profection"] = {
         "age": age, "year_house": age % 12 + 1, "year_sign": SIGNS[sg], "lord_of_year": DOMICILE[sg],
         "lord_of_year_natal_house": t.house(DOMICILE[sg]),
-        "year_runs": f"{last_bd.date()} -> {bday.replace(year=bday.year + age + 1).date()}",
+        "year_runs": f"{last_bd.date()} -> {next_bd.date()}",
         "month_sign": SIGNS[msg], "lord_of_month": DOMICILE[msg],
         "note": "whole-sign annual profection from the ASC; monthly = +1 sign per 30.44 days from birthday",
         "planets_in_year_sign": [p for p in TRAD if sign_of(t.lon(p)) == sg],
     }
-    w = when if when.tzinfo else when.replace(tzinfo=dt.timezone.utc)
-    w_utc = w.astimezone(dt.timezone.utc)
     fd = []
     for per in firdaria(s.utc, t.is_day, end_dt=max(w_utc, s.utc) + dt.timedelta(days=1)):
         if per.start <= w_utc < per.end:
@@ -200,7 +210,7 @@ def time_lords(s: Subject, when: dt.datetime) -> dict:
         zr[lot] = {"lot_sign": snap.lot_sign, "levels": levels}
     out["zodiacal_releasing"] = zr
     from horoskopos.lunations import progressed_lunation
-    out["progressed_lunation"] = progressed_lunation(s, w)
+    out["progressed_lunation"] = progressed_lunation(s, w_local)
     return out
 
 

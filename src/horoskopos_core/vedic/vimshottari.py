@@ -10,7 +10,7 @@ This version fixes fundamental errors in constants and calculation formulas.
 """
 
 from collections import OrderedDict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from ..ephem import Ephemeris
@@ -338,7 +338,13 @@ def calculate_vimshottari_dashas(
     balance[dasha_lord_at_birth] = round(remaining_days / YEAR_DURATION_DAYS, 4)
 
     # 5. Extract current and upcoming periods using current time
-    current_time = datetime.now() if as_of is None else as_of.replace(tzinfo=None)
+    birth_tz = timezone(timedelta(hours=offset))
+    if as_of is None:
+        current_time = datetime.now(timezone.utc).astimezone(birth_tz).replace(tzinfo=None)
+    elif as_of.tzinfo is not None:
+        current_time = as_of.astimezone(birth_tz).replace(tzinfo=None)
+    else:
+        current_time = as_of
     current_periods = _extract_current_periods(all_periods, current_time)
     upcoming_periods = _extract_upcoming_periods(all_periods, current_time)
 

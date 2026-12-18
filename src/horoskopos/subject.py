@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Subject: one set of inputs + conventions on the pure-MIT ``horoskopos_core`` engine.
+"""Subject: one set of inputs + conventions on the clean-room ``horoskopos_core`` engine.
 
-All positions, houses, and angles are computed directly on the MIT-licensed
+All positions, houses, and angles are computed directly on the
 ``horoskopos_core`` DE441/HEPH2 + ERFA astronomy engine with every convention
 explicit in ``Settings``.
 """
@@ -9,6 +9,7 @@ explicit in ``Settings``.
 from __future__ import annotations
 
 import datetime as _dt
+import math
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 from zoneinfo import ZoneInfo
@@ -58,6 +59,36 @@ class Settings:
     polar_fallback: str | None = None  # None = raise inside the polar circle; or a letter, e.g. "O" (Porphyry)
     precession: str = "vondrak"        # "vondrak" | "swiss" | "iau2006"
 
+    def __post_init__(self):
+        if self.zodiac not in ("tropical", "sidereal"):
+            raise ValueError(f"unknown zodiac {self.zodiac!r}; expected 'tropical' or 'sidereal'")
+        if self.node not in ("true", "mean"):
+            raise ValueError(f"unknown node mode {self.node!r}; expected 'true' or 'mean'")
+        if self.lilith not in ("mean", "true", "interpolated"):
+            raise ValueError(f"unknown lilith mode {self.lilith!r}; expected 'mean', 'true', or 'interpolated'")
+        if self.perspective not in apparent.PERSPECTIVES:
+            raise ValueError(f"unknown perspective {self.perspective!r}; expected one of {apparent.PERSPECTIVES}")
+        if self.position not in apparent.POSITION_MODES:
+            raise ValueError(f"unknown position mode {self.position!r}; expected one of {apparent.POSITION_MODES}")
+        if self.precession not in apparent.PRECESSION_MODELS:
+            raise ValueError(f"unknown precession model {self.precession!r}; expected one of {apparent.PRECESSION_MODELS}")
+        try:
+            alt_ok = math.isfinite(float(self.altitude_m))
+        except (TypeError, ValueError):
+            alt_ok = False
+        if not alt_ok:
+            raise ValueError(f"altitude_m must be finite, got {self.altitude_m!r}")
+        if not (
+            isinstance(self.house_system, str)
+            and (
+                self.house_system in HOUSE_SYSTEMS
+                or (self.house_system.endswith(" on first") and self.house_system.removesuffix(" on first") in PLANET_ON_FIRST)
+            )
+        ):
+            raise ValueError(f"unknown house system {self.house_system!r}")
+        if self.polar_fallback is not None and self.polar_fallback not in HOUSE_SYSTEMS:
+            raise ValueError(f"unknown polar_fallback {self.polar_fallback!r}")
+
 
 @dataclass(frozen=True)
 class Position:
@@ -80,13 +111,19 @@ class Position:
 
 class Subject:
     def __init__(self, year, month, day, hour=12, minute=0, second=0.0, *, lat, lon,
-                 tz="UTC", name="Subject", settings: Settings | None = None, **overrides):
+                 tz="UTC", name="Subject", fold: int = 0, settings: Settings | None = None, **overrides):
+        if fold not in (0, 1):
+            raise ValueError(f"fold must be 0 or 1, got {fold!r}")
+        sec_f = float(second)
+        if not (math.isfinite(sec_f) and 0.0 <= sec_f < 60.0):
+            raise ValueError(f"second must be finite and in [0, 60), got {second!r}")
         self.name = name
         self.lat, self.lon = float(lat), float(lon)
         self.tz = tz
-        sec = int(second)
-        self.local = _dt.datetime(year, month, day, hour, minute, sec,
-                                  int(round((second - sec) * 1e6)), tzinfo=ZoneInfo(tz))
+        local_naive = _dt.datetime(year, month, day, hour, minute) + _dt.timedelta(
+            microseconds=round(sec_f * 1_000_000)
+        )
+        self.local = local_naive.replace(tzinfo=ZoneInfo(tz), fold=fold)
         self.utc = self.local.astimezone(_dt.timezone.utc)
         self.settings = replace(settings or Settings(), **overrides)
         u = self.utc
@@ -109,7 +146,12 @@ class Subject:
         out: dict[str, Position] = {}
         node_pt = None
 
-        for name in DEFAULT_OBJECTS + ("Ceres", "Pallas", "Juno", "Vesta", "Pholus"):
+        body_names = (
+            DEFAULT_OBJECTS
+            + ("Ceres", "Pallas", "Juno", "Vesta", "Pholus")
+            + (("Earth",) if s.perspective in ("heliocentric", "barycentric") else ())
+        )
+        for name in body_names:
             if s.perspective == "heliocentric" and name in ("Sun", "North Node", "South Node", "Lilith"):
                 continue
             if name in ("North Node", "South Node"):
@@ -147,7 +189,7 @@ class Subject:
                 elif s.lilith == "interpolated":
                     pt = lunar.interpolated_apogee(eph, self.jd_tt, precession=s.precession, ayanamsa=ayan)
                 else:
-                    raise KeyError(s.lilith)
+                    raise ValueError(f"unknown lilith mode {s.lilith!r}")
                 out[name] = Position(
                     name,
                     float(pt.lon),
@@ -213,6 +255,10 @@ class Subject:
                 ayanamsa=ayan,
                 eph=eph,
             )
+            if planet not in self._positions:
+                raise ValueError(
+                    f"house_system {s.house_system!r} is unavailable for perspective={s.perspective!r}"
+                )
             start = self._positions[planet].lon
             cusps = tuple((start + 30.0 * i) % 360.0 for i in range(12))
             ascmc = (ang["ASC"], ang["MC"], ang["ARMC"], ang["Vertex"], ang["East Point"])

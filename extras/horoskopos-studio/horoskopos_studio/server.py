@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import math
 import threading
 import webbrowser
 from dataclasses import dataclass, field
@@ -124,6 +125,8 @@ def _subject_from_params(params: dict[str, Any]) -> Subject:
         raise ValueError(f"Unknown lilith mode {lilith!r}")
 
     altitude_m = float(params.get("altitude_m", 0.0))
+    if not math.isfinite(altitude_m):
+        raise ValueError(f"altitude_m must be finite, got {altitude_m!r}")
     settings = Settings(
         house_system=house_system,
         zodiac=zodiac,
@@ -199,6 +202,7 @@ class StudioHTTPServer(ThreadingHTTPServer):
 
 class _StudioHandler(BaseHTTPRequestHandler):
     server: StudioHTTPServer
+    timeout = 15
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         return
@@ -217,7 +221,11 @@ class _StudioHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _send_json(self, status: int, data: Any) -> None:
-        encoded = json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        try:
+            encoded = json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        except ValueError as exc:
+            status = HTTPStatus.INTERNAL_SERVER_ERROR
+            encoded = json.dumps({"error": f"JSON serialization failed: {exc}"}).encode("utf-8")
         self._send_bytes(status, "application/json; charset=utf-8", encoded)
 
     def _read_json_body(self) -> dict[str, Any]:
@@ -248,7 +256,11 @@ class _StudioHandler(BaseHTTPRequestHandler):
             with state.lock:
                 subj = state.subject
                 theme = state.theme
-            html_doc = render_html(subj, theme=theme, server_mode=True)
+            try:
+                html_doc = render_html(subj, theme=theme, server_mode=True)
+            except (PolarHousesError, ValueError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
             self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", html_doc.encode("utf-8"))
             return
 

@@ -112,7 +112,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     with tempfile.TemporaryDirectory(prefix="horoskopos-fetch-") as tmpdir:
         tmp_tar = Path(tmpdir) / "bundle.tar.gz"
         h = hashlib.sha256()
-        with urllib.request.urlopen(args.url) as resp, tmp_tar.open("wb") as out:
+        with urllib.request.urlopen(args.url, timeout=60) as resp, tmp_tar.open("wb") as out:
             while chunk := resp.read(_CHUNK_SIZE):
                 out.write(chunk)
                 h.update(chunk)

@@ -24,6 +24,5 @@ dev = ["pytest>=8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"*" = ["*"]
 "horoskopos_core" = ["dist/*.heph", "dist/*.json"]
 "horoskopos_core.vedic" = ["LICENSE"]

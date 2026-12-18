@@ -108,11 +108,16 @@ def _lon_batch(
     precession: str = "vondrak",
     ayanamsa=None,
     mode: str = "apparent",
+    node: str = "true",
     need_speed: bool = True,
 ) -> tuple[np.ndarray, np.ndarray]:
     tts = ut_to_tt(jds_ut)
     if body == "north_node":
-        pt = lunar.true_node(eph, tts, precession=precession, ayanamsa=ayanamsa)
+        pt = (
+            lunar.true_node(eph, tts, precession=precession, ayanamsa=ayanamsa)
+            if node == "true"
+            else lunar.mean_node(tts, precession=precession, ayanamsa=ayanamsa, eph=eph)
+        )
         return np.asarray(pt.lon, dtype=float), np.asarray(pt.speed, dtype=float)
     lons = np.asarray(
         apparent.apparent(eph, body, tts, precession=precession, mode=mode, ayanamsa=ayanamsa).lon,
@@ -191,11 +196,14 @@ class Forecast:
 def forecast(s: Subject, start, end, location: tuple[float, float] | None = None,
              include_mars: bool = False, monthly_profections: bool = False, lunar_returns: bool = False,
              orb: float = 1.0, include_lunations: bool = True) -> Forecast:
+    orb = float(orb)
+    if not (np.isfinite(orb) and orb > 0):
+        raise ValueError(f"orb must be finite and > 0, got {orb!r}")
     t = Traditional(s)
     eph = ephemeris()
     st = s.settings
     ayan = st.ayanamsa if st.zodiac == "sidereal" else None
-    lon_kw = {"eph": eph, "precession": st.precession, "ayanamsa": ayan, "mode": st.position}
+    lon_kw = {"eph": eph, "precession": st.precession, "ayanamsa": ayan, "mode": st.position, "node": st.node}
     location = location or (s.lat, s.lon)
     jd0, jd1 = _jd(start), _jd(end)
     ev: list[Event] = []
@@ -271,7 +279,7 @@ def forecast(s: Subject, start, end, location: tuple[float, float] | None = None
                                                    "retrograde": spd < 0}))
                 if prev_speed is not None and (prev_speed < 0) != (spd < 0) and mname != "North Node":
                     hits = [f"{p} {ASPECTS[a]}" for p, pl in natal.items() for a in ASPECTS
-                            if abs(sep(lon, pl) - a) <= (2.0 if a == 0 else 1.0)]
+                            if abs(sep(lon, pl) - a) <= (2.0 * orb if a == 0 else orb)]
                     why = [f"station on natal {', '.join(hits)}"] if hits else []
                     sc = SCORING["fixed"]["station_on_point"] * (1 if hits else 0.25) * SCORING["mover"][mname] / 3
                     ev.append(Event(_date(jd), "stations",
@@ -321,25 +329,27 @@ def forecast(s: Subject, start, end, location: tuple[float, float] | None = None
                 if not in_sign:
                     sc *= 0.5
                     why.append("out of sign (void by whole-sign rules)")
-                series.setdefault(key, []).append(exact)
-                ev.append(Event(_date(exact), "transits",
-                                f"{mname} {aname} natal {tname}"
-                                + (" (R)" if espd < 0 else ""), round(sc, 2),
-                                {"mover": mname, "aspect": aname, "target": tname,
-                                 "retrograde": espd < 0, "in_sign": in_sign,
-                                 "mover_house": (sign_of(elon) - sign_of(t.asc)) % 12 + 1}, why))
+                event = Event(_date(exact), "transits",
+                              f"{mname} {aname} natal {tname}"
+                              + (" (R)" if espd < 0 else ""), round(sc, 2),
+                              {"mover": mname, "aspect": aname, "target": tname,
+                               "retrograde": espd < 0, "in_sign": in_sign,
+                               "mover_house": (sign_of(elon) - sign_of(t.asc)) % 12 + 1}, why)
+                series.setdefault(key, []).append((exact, event))
+                ev.append(event)
 
         # number the passes of each series (1 of 3 ...)
-        for key, hits in series.items():
+        for _key, hits in series.items():
             if len(hits) > 1:
-                for e in ev:
-                    if e.kind == "transits" and e.detail.get("mover") == mname and \
-                            e.detail.get("target") == key[0] and e.detail.get("aspect") == ASPECTS[key[1]]:
-                        idx = min(range(len(hits)), key=lambda i: abs(_jd(e.date[:16]) - hits[i]))
-                        e.detail["pass"] = f"{idx + 1} of {len(hits)}"
-                        e.title += f" [pass {idx + 1}/{len(hits)}]"
+                hits.sort(key=lambda pair: pair[0])
+                total = len(hits)
+                for idx, (_ex, e) in enumerate(hits):
+                    e.detail["pass"] = f"{idx + 1} of {total}"
+                    e.title += f" [pass {idx + 1}/{total}]"
 
     # ---------------- eclipses
+    c_orb = 3.0 * orb
+    sq_orb = 1.5 * orb
     for ecl in find_eclipses(eph, jd0, jd1):
         tmax = ecl.jd_ut
         body = "sun" if ecl.kind == "solar" else "moon"
@@ -348,8 +358,8 @@ def forecast(s: Subject, start, end, location: tuple[float, float] | None = None
         hits, why, sc = [], [], SCORING["fixed"]["eclipse"]
         for p, pl in natal.items():
             dd = sep(lon, pl)
-            if dd <= 3 or abs(dd - 180) <= 3 or abs(dd - 90) <= 1.5:
-                rel = "conj" if dd <= 3 else "opp" if abs(dd - 180) <= 3 else "square"
+            if dd <= c_orb or abs(dd - 180) <= c_orb or abs(dd - 90) <= sq_orb:
+                rel = "conj" if dd <= c_orb else "opp" if abs(dd - 180) <= c_orb else "square"
                 hits.append(f"{rel} {p}")
                 sc = max(sc, SCORING["fixed"]["eclipse_hit"] * SCORING["target"].get(p, 1) / 3)
         if hits:
@@ -455,14 +465,16 @@ def forecast(s: Subject, start, end, location: tuple[float, float] | None = None
                 "return_lord_of_asc": DOMICILE[sign_of(asc)]}
 
     nat_sun = natal["Sun"]
-    for y in range(y0, y1 + 1):
+    seen_sr: list[float] = []
+    for y in range(y0 - 1, y1 + 2):
         try:
             bd = birth.replace(year=y)
         except ValueError:
             bd = birth.replace(year=y, day=28)
         guess = _jd(bd)
         jr = find_return("sun", nat_sun, guess, 0.9856)
-        if jd0 <= jr <= jd1:
+        if jd0 <= jr <= jd1 and not any(abs(jr - prev) < 100.0 for prev in seen_sr):
+            seen_sr.append(jr)
             rc = return_chart(jr, f"solar return {y}")
             ev.append(Event(_date(jr), "returns",
                             f"solar return: ASC {rc['asc']} (natal H{rc['asc_in_natal_house']}), angular: "
@@ -539,7 +551,7 @@ def forecast(s: Subject, start, end, location: tuple[float, float] | None = None
     # ---------------- lunations
     if include_lunations:
         from horoskopos.lunations import lunations as _lunations
-        for x in _lunations(s, start, end, location=location):
+        for x in _lunations(s, start, end, location=location, orb=3.0 * orb, soft_orb=2.0 * orb):
             if x.eclipse:
                 continue  # already reported as an eclipse event
             where = f"H{x.natal_house}" if x.axis is None else f"axis H{x.axis[0]}/H{x.axis[1]}"

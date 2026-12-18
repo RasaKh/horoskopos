@@ -31,7 +31,7 @@ import numpy as np
 from horoskopos_core import apparent
 from horoskopos_core.eclipses import classify_lunar_eclipse, classify_solar_eclipse
 from horoskopos_core.houses import angles as core_angles
-from horoskopos_core.time import julday, revjul, ut_to_tt
+from horoskopos_core.time import jd_ut_to_datetime, julday, revjul, ut_to_tt
 
 from horoskopos._core import ephemeris
 from horoskopos.subject import Subject
@@ -154,20 +154,23 @@ def _eclipse_near(jd: float, kind: str, *, eph=None) -> str | None:
 
 def _time_lords(s: Subject, t: Traditional, jd: float, fird, zr) -> tuple[str, str, set]:
     birth = s.local
-    y, m, d, _ = revjul(jd)
-    age = y - birth.year - ((m, d) < (birth.month, birth.day))
+    w_utc = jd_ut_to_datetime(jd)
+    w_local = w_utc.astimezone(birth.tzinfo)
+    age = w_local.year - birth.year - ((w_local.month, w_local.day) < (birth.month, birth.day))
     year_sign = (sign_of(t.asc) + age) % 12
-    last_bd = dt.date(birth.year + age, birth.month, min(birth.day, 28) if birth.month == 2 else birth.day)
-    months = int((dt.date(y, m, d) - last_bd).days // 30.4375)
+    try:
+        last_bd = dt.date(birth.year + age, birth.month, birth.day)
+    except ValueError:
+        last_bd = dt.date(birth.year + age, 2, 28)
+    months = int((w_local.date() - last_bd).days // 30.4375)
     month_sign = (year_sign + months) % 12
     lords = {DOMICILE[year_sign]}
     if fird is not None:
-        w = dt.datetime(y, m, d, tzinfo=dt.timezone.utc)
-        lords |= {p.ruler for p in fird if p.start <= w < p.end}
-        lords |= {p.sub_ruler for p in fird if p.start <= w < p.end and p.sub_ruler}
+        lords |= {p.ruler for p in fird if p.start <= w_utc < p.end}
+        lords |= {p.sub_ruler for p in fird if p.start <= w_utc < p.end and p.sub_ruler}
         for tl in zr.values():
             for lvl in (1, 2):
-                lords |= {p.ruler for p in tl.periods.get(lvl, []) if p.start <= w < p.end}
+                lords |= {p.ruler for p in tl.periods.get(lvl, []) if p.start <= w_utc < p.end}
     return DOMICILE[year_sign], SIGNS[month_sign], lords
 
 
@@ -197,6 +200,7 @@ def lunations(s: Subject, start, end, location: tuple[float, float] | None = Non
         natal_el = (natal["Moon"] - natal["Sun"]) % 360
         plan.append(("lunar phase return", natal_el, "phase_return"))
 
+    dignities = t.dignities()
     out: list[Lunation] = []
     for label, angle, key in plan:
         for jd in find_phase_times(jd0, jd1, angle, **elong_kw):
@@ -212,13 +216,17 @@ def lunations(s: Subject, start, end, location: tuple[float, float] | None = Non
                         if abs(dd - ang) <= lim:
                             contacts.append({"lunation_point": "lunation" if key == "new" else src,
                                              "natal": p, "aspect": name, "orb": round(abs(dd - ang), 2)})
-            # de-duplicate full-moon mirror contacts (Moon conj X == Sun opp X): keep the tighter wording
-            seen, uniq = set(), []
-            for c in sorted(contacts, key=lambda c: (c["orb"], c["aspect"] != "conjunction")):
-                k = (c["natal"], round(c["orb"], 1))
-                if k not in seen:
-                    seen.add(k)
-                    uniq.append(c)
+            ordered = sorted(contacts, key=lambda c: (c["orb"], c["aspect"] != "conjunction"))
+            if key == "full":
+                # de-duplicate full-moon mirror contacts (Moon conj X == Sun opp X): keep the tighter wording
+                seen, uniq = set(), []
+                for c in ordered:
+                    k = (c["natal"], round(c["orb"], 1))
+                    if k not in seen:
+                        seen.add(k)
+                        uniq.append(c)
+            else:
+                uniq = ordered
             # lunation chart at location
             tt = float(ut_to_tt(jd))
             ang_res = core_angles(
@@ -249,7 +257,7 @@ def lunations(s: Subject, start, end, location: tuple[float, float] | None = Non
                 chart={"asc": _fmt(asc), "mc": _fmt(mc), "asc_natal_house": t.house(asc),
                        "angular_planets": angular, "location": location},
                 ruler={"planet": ruler, "natal_house": t.house(ruler),
-                       "natal_condition": t.dignities()[ruler]["dignities"] + t.dignities()[ruler]["debilities"]
+                       "natal_condition": dignities[ruler]["dignities"] + dignities[ruler]["debilities"]
                        or ["peregrine"]})
             # score
             sc = SCORE[key] + (SCORE["eclipse"] if ecl else 0)
